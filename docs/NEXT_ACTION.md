@@ -1,5 +1,9 @@
 # Next Action
 
+## Combat roster
+
+Open the combat picker on a ranch with multiple grown monsters of one species. Select two ready individuals, finish a battle, and compare their recovery timers with another individual left at home.
+
 ## Offline ranch playtest
 
 Use the standard desktop shortcut. In Social, scroll the original friend list for additional neighbors. For a neighbor monster objective try Fern. For a random objective use Visit Random. Use Next to move from one random keeper to the next, or use Home to return to your island. The tour resumes on the next launch. The run trace records the selected UID, template, substitutions and original load result. Every QA replay and the all-ranch audit used isolated player data.

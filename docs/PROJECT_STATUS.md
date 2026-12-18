@@ -1,5 +1,9 @@
 # Monster Life Windows Port — Project Status
 
+## Combat roster
+
+The 1.1.5 combat list previously stopped at the first ranch instance of each species. The Windows host now continues scanning after each match. An isolated comparison on the same save returned 17 distinct instance IDs before the change and 20 after it. Hungerster went from one entry to four. All 106 native-host tests passed.
+
 ## Windows player
 
 The x64 launcher embeds the compiled host and a checksum manifest. It imports the three locally supplied game packages, extracts the ARM library and prepares a private runtime. The native relocation verifier reads the loaded ELF directly. The external classification report is optional for the packaged player.

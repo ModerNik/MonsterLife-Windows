@@ -151,6 +151,7 @@ public final class NativeHost {
                 }
                 if(requested.equals("game")){
                     stage="game_startup";
+                    CombatRoster.install(emulator, module);
                     if(interactive)desktopWindow=new DesktopGameWindow(graphics);
                     GraphicsHost captureHost=graphics;
                     int frameBudget=interactive ? Integer.getInteger("monsterlife.windowTestFrames", Integer.MAX_VALUE-1)

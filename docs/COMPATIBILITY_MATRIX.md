@@ -1,5 +1,9 @@
 # Compatibility Matrix
 
+## Combat roster
+
+The list builder groups individuals by species and recovery status. A paired native replay returned three ready Hungersters and one recovering Hungerster. The host checks the complete function fingerprint before installing the in-memory change. Check the trace for `combat_roster_installed` or `combat_roster_skipped`.
+
 ## Offline ranches and social goals
 
 | Route | Local keepers | Relevant objectives |

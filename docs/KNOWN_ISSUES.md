@@ -1,5 +1,9 @@
 # Known Issues
 
+## Combat roster
+
+The roster replay captured the two native candidate lists before the Flash UI consumed them. Selecting multiple members of one species together, finishing a battle and checking their separate recovery timers still need an interactive playtest.
+
 ## Offline social population
 
 The social workbook totals 26 random and five neighbor likes when those objectives are played in sequence. The local population provides 30 random recipients and six named recipients. Votes used before an objective starts still consume that keeper’s original one-vote allowance. The audit covers every loaded roster; full campaign completion across all 45 social goals still needs playtesting.
