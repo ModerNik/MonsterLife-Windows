@@ -1,5 +1,9 @@
 # Next Action
 
+## Camping structures
+
+Try a Ferris Wheel, a Native Camp and a Piñata in the shop. Check the currency and placement preview before confirming a purchase. Verify the next save reload. Keep monster eggs out of the adapter until the native model, animation, material, growth and save paths have been tested on disposable saves.
+
 ## Desktop graphics startup
 
 For startup failures, check `DesktopFramebufferTest` in the latest build's Surefire reports. Validate the chosen ANGLE files against the Windows runtime manifest and run `scripts/test-graphics-host.ps1` for standalone graphics checks.

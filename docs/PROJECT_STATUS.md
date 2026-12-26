@@ -1,5 +1,9 @@
 # Monster Life Windows Port — Project Status
 
+## Camping structures
+
+The local Windows build resolves the 12 camping structures present in the verified Android archives. All 110 host tests passed. In an isolated save replay the engine produced the requested item model and a scene node for each of 12 previews, at creation and 24 frames later. The run returned 680 frames and 125,133 draws. The packaged EXE returned 340 frames and 56,605 draws with all 12 mappings active.
+
 ## Desktop graphics startup
 
 The desktop launcher recovered from an unreadable SDK emulator directory using an independent ANGLE directory. The three DLLs matched the Windows player manifest. All 107 Maven tests and both standalone pixel tests passed. The desktop shortcut started the game, opened the existing save and produced frames and PCM audio.

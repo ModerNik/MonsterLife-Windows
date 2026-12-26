@@ -152,6 +152,7 @@ public final class NativeHost {
                 if(requested.equals("game")){
                     stage="game_startup";
                     CombatRoster.install(emulator, module);
+                    var structures = LocalStructures.open(root, emulator, module);
                     if(interactive)desktopWindow=new DesktopGameWindow(graphics);
                     GraphicsHost captureHost=graphics;
                     int frameBudget=interactive ? Integer.getInteger("monsterlife.windowTestFrames", Integer.MAX_VALUE-1)
@@ -177,6 +178,7 @@ public final class NativeHost {
                         if(localRanch!=null)localRanch.afterFrame(frame);
                         if(localShare!=null)localShare.afterFrame();
                         if(welcome!=null)welcome.afterFrame(frame);
+                        if(structures!=null)structures.afterFrame(frame);
                         result.put("render_frames_returned",frame);
                         Map<String,Object> sample=performance.sample(frame,captureHost.draws,captureHost.calls,
                             jni.audioDiagnostics(),StartupTrace.unimplementedCount());

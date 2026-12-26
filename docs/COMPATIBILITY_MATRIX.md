@@ -1,5 +1,9 @@
 # Compatibility Matrix
 
+## Camping structures
+
+The pinned base archive contains 58 camping files and the patch contains 12 matching shop icons. LocalStructures checks both complete archive hashes, product identifiers, pack names and currency amounts before using the base resource path in the in-memory catalog. The guest performs its own availability checks. No pack receipt or save edit is required. Look for local_structures_resolved in the trace. Use -Dmonsterlife.disableLocalStructures=true in a Java launch to disable the adapter.
+
 ## Desktop graphics startup
 
 The game and framebuffer test select a complete local ANGLE installation at `runtime/native-host/angle` first. The SDK path remains supported. The standalone graphics probe also compiles its trace dependency.

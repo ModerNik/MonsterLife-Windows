@@ -7,9 +7,9 @@
       "sha256": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9"
     },
     {
-      "bytes": 1356,
+      "bytes": 1376,
       "path": ".github/workflows/source-checks.yml",
-      "sha256": "9022d0cb68d10aa50bc5fd3f627b97e8b7bfa29750ac1220d5576edfa9f152cc"
+      "sha256": "7a7bad4f73f22877b3fd162c6a55d2c94839cfb1be2f7f1c93f47cafada1747c"
     },
     {
       "bytes": 175,
@@ -47,9 +47,9 @@
       "sha256": "76489426fb449abdf67cbee27d56f15fb80d5edbf62239431f97b1f2c19b973e"
     },
     {
-      "bytes": 10103,
+      "bytes": 10618,
       "path": "docs/COMPATIBILITY_MATRIX.md",
-      "sha256": "7c8d7fb11bdc1e0dcb211a3415214d72816313060ecfd7883bb4b3d282e44f07"
+      "sha256": "c0d37996fefa5a5abac56bdc8109471e328879d267902914fce3a93d8abc3868"
     },
     {
       "bytes": 6282,
@@ -87,9 +87,9 @@
       "sha256": "8257609b55674af45df0ed3c38b8c45a975fb8be5b074fb3d20f10a177705cfb"
     },
     {
-      "bytes": 8791,
+      "bytes": 9210,
       "path": "docs/KNOWN_ISSUES.md",
-      "sha256": "64118e2ebb49724044cf81cbdc7b82c1c815356afdc6bac0b87444f1aea9cfc2"
+      "sha256": "acf3e88071d112582ad95292a31482b4209994085c999ea547135667b7543d87"
     },
     {
       "bytes": 6148,
@@ -102,9 +102,9 @@
       "sha256": "a75a5aeb144780190f3da6959936a52a3c14edcad2fdbc97279a27d87461b826"
     },
     {
-      "bytes": 6698,
+      "bytes": 7025,
       "path": "docs/NEXT_ACTION.md",
-      "sha256": "e30fe96cd5366291a50da9cab94def130730a5896ec9f919546722c46b4842f2"
+      "sha256": "18a1e0e379efd9b1a272a0e2ca67c391ed21718e0316a3c1e4b5fac7316115e0"
     },
     {
       "bytes": 5636,
@@ -122,9 +122,9 @@
       "sha256": "5040d620af46ee6aa036c9c6acc24c3d9640e339ae77c2c8019915653bd1b3ef"
     },
     {
-      "bytes": 19146,
+      "bytes": 19575,
       "path": "docs/PROJECT_STATUS.md",
-      "sha256": "a3ba968bb9bb86c8c786290bc289ac3f59587e533f1bd715c4cf77d3f44e5384"
+      "sha256": "7e7a3fb1a5aeeee0931cc0812460a94bb58d3684a5807909869b750ebdbfae20"
     },
     {
       "bytes": 8763,
@@ -362,6 +362,11 @@
       "sha256": "a002d58ae7596e31805226a27ad1f6d051739a59298616e3ed51ba89f8c45127"
     },
     {
+      "bytes": 6628,
+      "path": "native-host/src/main/java/monsterlife/LocalStructures.java",
+      "sha256": "85c947e718435b44475c4eb2178e932f5f876454a12240c8c8c78e5815f8a825"
+    },
+    {
       "bytes": 5657,
       "path": "native-host/src/main/java/monsterlife/LocalWelcomeClaim.java",
       "sha256": "d42849b4c20bcae1bcd971f6068607c58e72415a31b704c830999fe242b63153"
@@ -372,9 +377,9 @@
       "sha256": "6988b6eb33a90393b4f3cc6bb510b5bc30501cd3a8ec03e34920a2d1b98605e1"
     },
     {
-      "bytes": 21630,
+      "bytes": 21787,
       "path": "native-host/src/main/java/monsterlife/NativeHost.java",
-      "sha256": "be4561caa9bdb12bab1c32612379b3c54e092df09625ef146b271bd8f83fe1aa"
+      "sha256": "4c1bb07f98f0130faca6e33cffc22a2ebd7b6774cb90f9d7e9214c5d0af42eea"
     },
     {
       "bytes": 2098,
@@ -562,6 +567,11 @@
       "sha256": "69e1543713c85e1aa174eaa226326a1ea43191c5de2fd1f19736782f8a414f5b"
     },
     {
+      "bytes": 2122,
+      "path": "native-host/src/test/java/monsterlife/LocalStructuresTest.java",
+      "sha256": "a1769172569b8f146feb0772a05e2555a32002065bdce65df0ccf2fb6016b847"
+    },
+    {
       "bytes": 3703,
       "path": "native-host/src/test/java/monsterlife/LocalWelcomeClaimTest.java",
       "sha256": "84acfeca1affcca8b2b1d62434e2bfa107b30fe2801781fe52cb28371a34e03a"
@@ -742,9 +752,9 @@
       "sha256": "ddba09165518253d50c791c735f3a4d38d716683eb689926fd90e6974d446058"
     },
     {
-      "bytes": 38560,
+      "bytes": 38696,
       "path": "tools/export_portlab_sources.py",
-      "sha256": "b9a2fc5b2047d07a519b60756feb5dab730a2d58f26254b92c5cc44d6ab8115e"
+      "sha256": "35a3c2125521136965984128f37d1e2fd16747185eb738f1cb91389f5ab265d2"
     },
     {
       "bytes": 4845,

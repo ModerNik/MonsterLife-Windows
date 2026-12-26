@@ -1,5 +1,9 @@
 # Known Issues
 
+## Camping structures
+
+A task that requests an entire optional pack may still request a download. Lizardster and Seahorster remain excluded. The former lacks the standard adult and baby geometry files and both lack the usual baby assets. Standalone studies of the Lizardster icons are not in-game assets. Interactive pricing, confirmation, construction timers and reloading a purchased structure remain manual checks.
+
 ## Desktop graphics startup
 
 An access denial on the SDK emulator directory can stop the framebuffer test before game startup. A local installation requires `libGLESv2.dll`, `libEGL.dll` and `d3dcompiler_47.dll` together under `runtime/native-host/angle`. Their SHA-256 digests are listed in `tools/windows-player/runtime-lock.json`.
