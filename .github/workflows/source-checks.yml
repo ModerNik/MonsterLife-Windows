@@ -23,7 +23,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Compile the host and run game-independent tests
-        run: mvn -B -f native-host/pom.xml "-Dtest=GameInputTest,LocalRanchRosterTest,LocalRanchSpeciesTest" test
+        run: mvn -B -f native-host/pom.xml "-Dtest=GameInputTest,LocalRanchRosterTest,LocalRanchSpeciesTest,CombatRosterTest,DesktopFramebufferTest#usesOneCompleteGraphicsDirectory" test
       - name: Compile the standalone Windows player
         shell: pwsh
         run: |

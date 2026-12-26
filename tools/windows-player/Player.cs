@@ -89,7 +89,19 @@ internal static class Player {
             } finally { Directory.Delete(stage, true); }
             File.Delete(archive);
         }
-        var angle = At("runtime", "android71", "sdk", "emulator", "lib64", "gles_angle");
+        var angle = At("runtime", "native-host", "angle");
+        var legacy = At("runtime", "android71", "sdk", "emulator", "lib64", "gles_angle");
+        // Reuse verified v0.1.0 files for offline upgrades. The SDK tree may be inaccessible.
+        foreach (var p in pins.dlls) {
+            string dest = Path.Combine(angle, p.name);
+            if (File.Exists(dest)) continue;
+            string source = Path.Combine(legacy, p.name);
+            try {
+                if (!Matches(source, p.sha256)) continue;
+            } catch (UnauthorizedAccessException) { continue; }
+              catch (IOException) { continue; }
+            Install(dest, p.sha256, temp => File.Copy(source, temp));
+        }
         if (pins.dlls.Any(p => !Matches(Path.Combine(angle,p.name),p.sha256))) {
             string archive = At("cache", pins.graphics.name);
             Fetch(pins.graphics, archive);

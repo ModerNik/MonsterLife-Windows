@@ -43,7 +43,7 @@ Game data and logs live under `%LOCALAPPDATA%/MonsterLife-Windows`. Back up `run
 
 ## Build from source on Windows x64
 
-Use Python 3.11 or later, PowerShell and a working Direct3D graphics driver. Run the commands below from the repository root. The desktop host uses the Windows x64 ANGLE libraries from the Android SDK emulator package. The tested package revision was 28.0.25. Copy its `lib64/gles_angle` directory, including its DLL dependencies, to `runtime/android71/sdk/emulator/lib64/gles_angle`.
+Use Python 3.11 or later, PowerShell and a working Direct3D graphics driver. Run the commands below from the repository root. The desktop host uses the Windows x64 ANGLE libraries from the Android SDK emulator package. The tested package revision was 28.0.25. For a source build, copy `libEGL.dll`, `libGLESv2.dll` and `d3dcompiler_47.dll` from `lib64/gles_angle` into `runtime/native-host/angle`. The host also supports the old `runtime/android71/sdk/emulator/lib64/gles_angle` location. The released EXE handles this setup automatically.
 
 1. Put your own matching files in `original/agmod/payload/` using the following names. The file hashes accepted by this compatibility profile are in [the package inventory script](tools/audit_native_compat.py).
 
