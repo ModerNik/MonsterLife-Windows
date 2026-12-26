@@ -1,5 +1,13 @@
 # Monster Life Windows Port — Project Status
 
+## Lizardster on the desktop
+
+The standard desktop launcher and Windows player built from this tree enable Lizardster on the supported 1.1.5 files. The host builds a separate cache, binds the fan-made baby and adult meshes to the installed Jagster rig, then resolves the Lizardster offer. The game supplies the egg, icons, 24 adult Manderster animations and growth statistics. No input archive changes. An existing ranch gets a one-time save backup before loading.
+
+On a copy of an active ranch the native order spent 6,000 Friend Stones. Warming the egg with pointer input triggered hatching. A separate launch restored a stage-one baby and loaded its scene. A standalone EXE run on another copy returned 340 frames and 57,025 draws with no unimplemented interfaces. Its backup matched the pre-run save byte for byte. A fresh isolated desktop run returned 265 frames and resolved the same offer. All 117 host tests passed.
+
+Earlier isolated playtests used the same generated models. Feeding awarded 15 and 24 XP and a restart restored 39 XP. A near-threshold fixture and normal feeding exercised level-up. A separate accelerated test exercised all adult stages. A three-member team including Lizardster reached a combat result and the adult reloaded. The team lost the encounter.
+
 ## Camping structures
 
 The local Windows build resolves the 12 camping structures present in the verified Android archives. All 110 host tests passed. In an isolated save replay the engine produced the requested item model and a scene node for each of 12 previews, at creation and 24 frames later. The run returned 680 frames and 125,133 draws. The packaged EXE returned 340 frames and 56,605 draws with all 12 mappings active.

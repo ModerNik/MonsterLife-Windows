@@ -1,5 +1,15 @@
 # Compatibility Matrix
 
+## Desktop Lizardster
+
+| Operation | Observed on the local test ranch |
+| --- | --- |
+| Rig and materials | Both authored meshes, mapped palette, original game icons, 5 baby bones, 12 adult bones. All 24 adult clips match joint order and inverse bind transforms. |
+| Shop and egg | Only the verified 6,000-stone SKU maps to the mounted model. Native order, warming input, hatching handler and baby scene exercised. Shop navigation still needs manual confirmation. |
+| Growth | Feed 0 to 39 XP, restart at 39. Level up through the gameplay handler after a near-threshold fixture. Accelerated adult stage tests returned 48, 54 and 59 base HP. |
+| Combat | A real three-monster fight reached the result screen with Lizardster listed in recovery. QA selected the individual via the game's selection callback. |
+| Saves | An existing save is backed up before first use. Restart after hatching restored the baby scene on a copy of an active ranch. Separate starts recovered baby, adult after combat and final-stage actor scenes. |
+
 ## Camping structures
 
 The pinned base archive contains 58 camping files and the patch contains 12 matching shop icons. LocalStructures checks both complete archive hashes, product identifiers, pack names and currency amounts before using the base resource path in the in-memory catalog. The guest performs its own availability checks. No pack receipt or save edit is required. Look for local_structures_resolved in the trace. Use -Dmonsterlife.disableLocalStructures=true in a Java launch to disable the adapter.

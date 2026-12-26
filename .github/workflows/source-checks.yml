@@ -18,12 +18,18 @@ jobs:
           python tools/export_portlab_sources.py --verify-candidate $source
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python tools/export_portlab_sources.py --self-test
+      - name: Check generated Lizardster geometry without game files
+        shell: pwsh
+        run: |
+          python tools/build_lizardster_mesh.py "$env:RUNNER_TEMP/lizardster.mesh.gz"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -c "import gzip, hashlib, sys, pathlib; data = gzip.decompress(pathlib.Path(sys.argv[1]).read_bytes()); sys.exit(hashlib.sha256(data).hexdigest() != '5c59f527e1f1372e486ed96d1f7fe220599a74c20c354795f5223dc6f1c6d5a4')" "$env:RUNNER_TEMP/lizardster.mesh.gz"
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - name: Compile the host and run game-independent tests
-        run: mvn -B -f native-host/pom.xml "-Dtest=GameInputTest,LocalRanchRosterTest,LocalRanchSpeciesTest,CombatRosterTest,LocalStructuresTest,DesktopFramebufferTest#usesOneCompleteGraphicsDirectory" test
+        run: mvn -B -f native-host/pom.xml "-Dtest=GameInputTest,LocalRanchRosterTest,LocalRanchSpeciesTest,CombatRosterTest,LocalStructuresTest,LocalLizardsterTest,DesktopFramebufferTest#usesOneCompleteGraphicsDirectory" test
       - name: Compile the standalone Windows player
         shell: pwsh
         run: |

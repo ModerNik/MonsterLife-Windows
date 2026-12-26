@@ -5,6 +5,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 from zipfile import ZipFile, ZIP_DEFLATED
 
@@ -32,8 +33,11 @@ def build(jdk, m2, output):
         listing.write_text("\n".join('"' + p.as_posix() + '"' for p in sources), encoding="utf-8")
         subprocess.run([jdk / "bin/javac.exe", "-proc:none", "--release", "17", "-encoding", "UTF-8",
                         "-classpath", os.pathsep.join(jars), "-d", classes, "@" + str(listing)], check=True)
+        mesh = stage / "lizardster.mesh.gz"
+        subprocess.run([sys.executable, str(ROOT / "tools/build_lizardster_mesh.py"), str(mesh)], check=True)
         app = stage / "host.jar"
         with ZipFile(app, "w", ZIP_DEFLATED) as jar:
+            jar.write(mesh, mesh.name)
             for item in sorted(classes.rglob("*.class")):
                 jar.write(item, item.relative_to(classes).as_posix())
         exe = stage / "MonsterLife-Windows-x64.exe"
@@ -53,4 +57,3 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "build/windows-player/MonsterLife-Windows-x64.exe")
     args = parser.parse_args()
     build(args.jdk.resolve(), args.m2.resolve(), args.output.resolve())
-

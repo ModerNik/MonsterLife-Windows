@@ -4,7 +4,7 @@ param([ValidateSet('load','jni','game')][string]$Stage='load',[int]$TimeoutSecon
       [ValidateSet('original','renderer-bounds')][string]$LibraryProfile='original',
       [ValidateRange(0,100)][int]$AutoTapCount=0,[ValidateRange(1,10000)][int]$AutoTapIntervalFrames=30,
       [ValidateRange(0,100000)][int]$AutoTapX=768,[ValidateRange(0,100000)][int]$AutoTapY=614,
-      [string]$InputScript='',[switch]$BuildOnly,[switch]$Interactive,[switch]$IsolatedRun,[switch]$FreeSocialGoals,[switch]$LocalRanchFriend,[switch]$LocalShare,[switch]$WelcomeLetter)
+      [string]$InputScript='',[switch]$BuildOnly,[switch]$Interactive,[switch]$IsolatedRun,[switch]$FreeSocialGoals,[switch]$LocalRanchFriend,[switch]$LocalShare,[switch]$WelcomeLetter,[switch]$LocalLizardster)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
 if($Interactive -and $Stage -ne 'game'){throw '-Interactive requires -Stage game'}
@@ -57,6 +57,8 @@ try {
         $buildExit=$LASTEXITCODE
     }finally{$ErrorActionPreference=$savedPreference}
     if($buildExit -ne 0){Get-Content -LiteralPath $buildLog -Tail 35;throw "Native host build/tests failed: $buildLog"}
+    & python (Join-Path $project 'tools/build_lizardster_mesh.py') (Join-Path $outputDir 'classes/lizardster.mesh.gz')
+    if($LASTEXITCODE -ne 0){throw 'Paper mesh build failed'}
     if($BuildOnly){return}
     $classpath=(Join-Path $outputDir 'classes')+';'+(Get-Content -LiteralPath (Join-Path $outputDir 'classpath.txt') -Raw).Trim()
     $runDir=Join-Path $project ('logs/native-host/'+(Get-Date -Format 'yyyyMMdd-HHmmss-fff'))
@@ -90,7 +92,7 @@ try {
     $runMillis=if($Interactive){0}else{$RunSeconds*1000}
     $interactiveProperty=if($Interactive){'true'}else{'false'}
     $isolationProperty=if($IsolatedRun){'true'}else{'false'}
-    $javaArgs=@('--enable-native-access=ALL-UNNAMED',"-Dmonsterlife.localRanchFriend=$($LocalRanchFriend.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.welcomeLetter=$($WelcomeLetter.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.localShare=$($LocalShare.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.freeSocialGoals=$($FreeSocialGoals.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.isolatedRun=$isolationProperty",'-Dorg.slf4j.simpleLogger.defaultLogLevel=warn',"-Dmonsterlife.libraryProfile=$LibraryProfile","-Dmonsterlife.interactive=$interactiveProperty","-Dmonsterlife.frameBudget=$frameBudget","-Dmonsterlife.runMillis=$runMillis","-Dmonsterlife.autoTapCount=$AutoTapCount","-Dmonsterlife.autoTapIntervalFrames=$AutoTapIntervalFrames","-Dmonsterlife.autoTapX=$AutoTapX","-Dmonsterlife.autoTapY=$AutoTapY","-Dmonsterlife.inputScript=$InputScript",'-cp',('"'+$classpath.Replace('\','/')+'"'),'monsterlife.NativeHost',('"'+$project.Replace('\','/')+'"'),$Stage,('"'+$runDir.Replace('\','/')+'"'))
+    $javaArgs=@('--enable-native-access=ALL-UNNAMED',"-Dmonsterlife.localLizardster=$($LocalLizardster.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.localRanchFriend=$($LocalRanchFriend.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.welcomeLetter=$($WelcomeLetter.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.localShare=$($LocalShare.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.freeSocialGoals=$($FreeSocialGoals.IsPresent.ToString().ToLowerInvariant())","-Dmonsterlife.isolatedRun=$isolationProperty",'-Dorg.slf4j.simpleLogger.defaultLogLevel=warn',"-Dmonsterlife.libraryProfile=$LibraryProfile","-Dmonsterlife.interactive=$interactiveProperty","-Dmonsterlife.frameBudget=$frameBudget","-Dmonsterlife.runMillis=$runMillis","-Dmonsterlife.autoTapCount=$AutoTapCount","-Dmonsterlife.autoTapIntervalFrames=$AutoTapIntervalFrames","-Dmonsterlife.autoTapX=$AutoTapX","-Dmonsterlife.autoTapY=$AutoTapY","-Dmonsterlife.inputScript=$InputScript",'-cp',('"'+$classpath.Replace('\','/')+'"'),'monsterlife.NativeHost',('"'+$project.Replace('\','/')+'"'),$Stage,('"'+$runDir.Replace('\','/')+'"'))
     [IO.File]::WriteAllLines($argsFile,$javaArgs,(New-Object Text.UTF8Encoding($false)))
     $java=if($Interactive){Join-Path $jdk 'bin/javaw.exe'}else{Join-Path $jdk 'bin/java.exe'}
     $windowStyle=if($Interactive){'Normal'}else{'Hidden'}

@@ -1,5 +1,11 @@
 # Known Issues
 
+## Lizardster
+
+The original downloadable mesh, species descriptor and voice remain unavailable. The fan model uses an installed rig and descriptor. Some sounds or expression timing may follow that species. Mouth, feet, tail and extreme poses still need visual review. The native order was exercised directly. Full mouse navigation through the shop, every care action and natural growth to maximum level still need playtesting.
+
+Keep a copy of your whole ranch with the game closed. A build without the model can fail when loading a save that contains Lizardster. Restore a pre-purchase backup before rolling back. Only this missing monster is resolved. Other missing content can still request a download.
+
 ## Camping structures
 
 A task that requests an entire optional pack may still request a download. Lizardster and Seahorster remain excluded. The former lacks the standard adult and baby geometry files and both lack the usual baby assets. Standalone studies of the Lizardster icons are not in-game assets. Interactive pricing, confirmation, construction timers and reloading a purchased structure remain manual checks.

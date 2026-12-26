@@ -37,6 +37,9 @@ SOURCE_FILES = (
     'native-host/src/main/java/monsterlife/ArmAbi.java',
     'native-host/src/main/java/monsterlife/CombatRoster.java',
     'native-host/src/main/java/monsterlife/LocalStructures.java',
+    'native-host/src/main/java/monsterlife/LocalLizardster.java',
+    'native-host/src/main/java/monsterlife/LizardsterMount.java',
+    'native-host/src/main/java/monsterlife/PaperRig.java',
     'native-host/src/main/java/monsterlife/GameFiles.java',
     'native-host/src/main/java/monsterlife/ReadOnlyArchive.java',
     'native-host/src/main/java/monsterlife/GameJni.java',
@@ -97,6 +100,7 @@ SOURCE_FILES = (
     'native-host/src/test/java/monsterlife/GameInputTest.java',
     'native-host/src/test/java/monsterlife/CombatRosterTest.java',
     'native-host/src/test/java/monsterlife/LocalStructuresTest.java',
+    'native-host/src/test/java/monsterlife/LocalLizardsterTest.java',
     'native-host/src/test/java/monsterlife/LocalRandomVisitTest.java',
     'native-host/src/test/java/monsterlife/LocalRanchVisitTest.java',
     'native-host/src/test/java/monsterlife/LocalRanchGiftTest.java',
@@ -122,6 +126,7 @@ SOURCE_FILES = (
     'native-host/src/test/java/monsterlife/PushNotificationServiceTest.java',
     'native-host/src/test/java/monsterlife/MemoryFaultProbe.java',
     'native-host/src/test/java/monsterlife/StrictTraceTest.java',
+    'tools/build_lizardster_mesh.py',
     'tools/build_native_fixtures.py', 'tools/build_runtime_fixture.py', 'tools/inspect_jni_startup.py',
     'tools/summarize_native_startup.py',
     'tools/build_thread_fixture.py', 'tools/summarize_async_startup.py',
@@ -162,6 +167,14 @@ We missed raising monsters on our little islands, so we made this free Windows p
 The desktop test build reaches the island, monster care, local saves and the original quest interface. The offline social mode has six named neighbors and thirty random keepers. Playtests visited all 36 ranches and found 21 monster species. The original game counted visits, likes, and care for a substituted water monster. Full campaign coverage and deployment on a clean Windows installation are still being tested.
 
 Use the mouse to tap and drag, **Space** to shake, and **Esc** to go back. In Social, Fern has all seven monsters mentioned by name in the social quests. Choose **Visit Random**, then **Next** to visit additional keepers. Each keeper accepts one like. Wait until the matching quest is active if you want the vote to count.
+
+### Lizardster in source builds
+
+The desktop launcher and Windows player built from this branch support Lizardster. The older v0.1.1 download predates this change. Open **Shop → Monsters → Lizardster** once your ranch meets the game's requirements. The egg costs **6,000 Friend Stones**. Other missing DLC can still prompt for a download.
+
+The player combines a fan-made paper model with a compatible rig and animations from your own game files. It checks both expansion files and builds a local cache under `runtime/native-host/lizardster-v1` (allow about 150 MiB). Your APK and OBB files stay unchanged.
+
+Before loading an existing ranch for the first time, the player copies the main save and any backup save to `runtime/native-host/before-lizardster-v1`. Keep a separate copy of the whole `runtime/native-host/fs` folder with the game closed. If you roll back to an older build, restore a ranch from before acquiring Lizardster.
 
 ## Download and play
 
@@ -217,7 +230,7 @@ The installation above targets one tested package set. The APK and OBBs are supp
 
 ## Development
 
-The Java host, adapters and tests live in [native-host](native-host). The full local suite passed 105 tests with the Windows runtime and private inputs. GitHub CI checks the source manifest and runs a selection of game-independent Java tests. For source verification on a fresh extracted GitHub source archive, run `python tools/export_portlab_sources.py --verify-candidate .`.
+The Java host, adapters and tests live in [native-host](native-host). The full local suite passed 117 tests with the Windows runtime and private inputs. GitHub CI checks the source manifest and runs a selection of game-independent Java tests. For source verification on a fresh extracted GitHub source archive, run `python tools/export_portlab_sources.py --verify-candidate .`.
 
 - [Project status and reproducible gameplay checks](docs/PROJECT_STATUS.md)
 - [Compatibility matrix](docs/COMPATIBILITY_MATRIX.md) and [known issues](docs/KNOWN_ISSUES.md)

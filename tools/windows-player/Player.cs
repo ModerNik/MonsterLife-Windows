@@ -164,7 +164,7 @@ internal static class Player {
         string args=Path.Combine(run,"java.args");
         var options = new List<string>{
             "--enable-native-access=ALL-UNNAMED","-Dorg.slf4j.simpleLogger.defaultLogLevel=warn",
-            "-Dmonsterlife.libraryProfile=renderer-bounds","-Dmonsterlife.localRanchFriend=true",
+            "-Dmonsterlife.libraryProfile=renderer-bounds","-Dmonsterlife.localLizardster=true","-Dmonsterlife.localRanchFriend=true",
             "-Dmonsterlife.localShare=true","-Dmonsterlife.welcomeLetter=true",
             "-Dmonsterlife.interactive="+(smoke?"false":"true"),"-Dmonsterlife.frameBudget=340","-Dmonsterlife.runMillis=120000",
             "-cp",Arg(classpath),"monsterlife.NativeHost",Arg(root),"game",Arg(run)

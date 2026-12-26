@@ -113,7 +113,8 @@ public final class NativeHost {
                     });
                 });
                 emulator.getMemory().setLibraryResolver(new AndroidResolver(19));
-                emulator.getSyscallHandler().addIOResolver(new GameFiles(root,fs));
+                Path assetsRoot = LocalLizardster.mount(root,run,inputs.profile());
+                emulator.getSyscallHandler().addIOResolver(new GameFiles(assetsRoot,fs));
                 VM vm=emulator.createDalvikVM(apk.toFile());
                 hostVm=vm;
                 JniExtensions.install(vm,emulator);
@@ -152,6 +153,7 @@ public final class NativeHost {
                 if(requested.equals("game")){
                     stage="game_startup";
                     CombatRoster.install(emulator, module);
+                    var lizardLab = assetsRoot.equals(root) ? null : new LocalLizardster(emulator,module);
                     var structures = LocalStructures.open(root, emulator, module);
                     if(interactive)desktopWindow=new DesktopGameWindow(graphics);
                     GraphicsHost captureHost=graphics;
@@ -179,6 +181,7 @@ public final class NativeHost {
                         if(localShare!=null)localShare.afterFrame();
                         if(welcome!=null)welcome.afterFrame(frame);
                         if(structures!=null)structures.afterFrame(frame);
+                        if(lizardLab!=null)lizardLab.afterFrame(frame);
                         result.put("render_frames_returned",frame);
                         Map<String,Object> sample=performance.sample(frame,captureHost.draws,captureHost.calls,
                             jni.audioDiagnostics(),StartupTrace.unimplementedCount());
@@ -207,6 +210,7 @@ public final class NativeHost {
                     ensureReturned(emulator,stage);
                     if(glModule.state.lastFailure!=null)throw new IllegalStateException(glModule.state.lastFailure);
                     if(localRanch!=null)localRanch.finish();
+                    if(lizardLab!=null)lizardLab.finish();
                     result.put("game_startup_returned",true);
                     result.put("interactive_window",interactive);
                     result.put("performance_samples",performanceSamples);

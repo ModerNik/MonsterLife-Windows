@@ -1,5 +1,9 @@
 # Next Action
 
+## Lizardster follow-up
+
+Test the regular desktop launcher on a backed-up profile. Use the mouse to open Shop → Monsters and select Lizardster. Confirm the normal 6,000 Friend Stone offer, incubation, feeding, habitat assignment, combat picker, hits and recovery. Close on the ranch and check the same monster after reopening. Compare `lizardster_offer`, `lizardster_instance` and `lizardster_on_exit` in the two session traces under `logs/native-host`. Keep local saves and traces private.
+
 ## Camping structures
 
 Try a Ferris Wheel, a Native Camp and a Piñata in the shop. Check the currency and placement preview before confirming a purchase. Verify the next save reload. Keep monster eggs out of the adapter until the native model, animation, material, growth and save paths have been tested on disposable saves.

@@ -21,7 +21,17 @@ public final class DesktopGameWindow implements AutoCloseable {
         if(GraphicsEnvironment.isHeadless())throw new IllegalStateException("Interactive test requires a Windows desktop session");
         this.graphics=graphics;
         this.game=new GamePanel(graphics.width,graphics.height);
-        frame=new JFrame("Monster Life — Windows Native Test");
+        String title="Monster Life — Windows Native Test";
+        if (Boolean.getBoolean("monsterlife.lizardLab") && Boolean.getBoolean("monsterlife.isolatedRun")) {
+            String slot=switch (System.getProperty("monsterlife.lizardSlot","")) {
+                case "shop" -> "Shop";
+                case "battle" -> "Battle";
+                case "nursery" -> "Nursery";
+                default -> "Lab";
+            };
+            title="Monster Life — Lizardster "+slot+" (separate test save)";
+        }
+        frame=new JFrame(title);
         onEdtAndWait(()->{
             frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
             frame.setLayout(new BorderLayout());
