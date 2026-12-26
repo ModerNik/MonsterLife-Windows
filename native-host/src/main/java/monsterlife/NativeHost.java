@@ -125,7 +125,7 @@ public final class NativeHost {
                     GameJni.PACKAGE+"PushNotification/C2DMAndroidUtils","nativeCallBack(IILandroid/os/Bundle;)V",request,status,bundle.asDvmObject(vm)));
                 jni.setPushService(pushService);
                 stage="graphics_host";
-                graphics=new GraphicsHost(root.resolve("runtime/android71/sdk/emulator/lib64/gles_angle"),
+                graphics=new GraphicsHost(GraphicsHost.angleDirectory(root),
                     GameStartup.DEFAULT_SURFACE_WIDTH,GameStartup.DEFAULT_SURFACE_HEIGHT);
                 jni.setGraphics(graphics);
                 // A real GLES host or fail-closed missing adapter, never zero-return GL stubs.

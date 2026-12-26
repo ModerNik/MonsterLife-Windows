@@ -1,5 +1,9 @@
 # Known Issues
 
+## Desktop graphics startup
+
+An access denial on the SDK emulator directory can stop the framebuffer test before game startup. A local installation requires `libGLESv2.dll`, `libEGL.dll` and `d3dcompiler_47.dll` together under `runtime/native-host/angle`. Their SHA-256 digests are listed in `tools/windows-player/runtime-lock.json`.
+
 ## Combat roster
 
 The roster replay captured the two native candidate lists before the Flash UI consumed them. Selecting multiple members of one species together, finishing a battle and checking their separate recovery timers still need an interactive playtest.

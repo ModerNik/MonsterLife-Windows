@@ -23,6 +23,20 @@ public final class GraphicsHost implements AutoCloseable {
     public final int width, height;
     public long calls, draws;
     public final Path directory;
+
+    static Path angleDirectory(Path root) {
+        Path local = root.resolve("runtime/native-host/angle");
+        Path sdk = root.resolve("runtime/android71/sdk/emulator/lib64/gles_angle");
+        if (readablePair(local) && Files.isReadable(local.resolve("d3dcompiler_47.dll"))) return local;
+        if (readablePair(sdk)) return sdk;
+        throw new IllegalStateException("ANGLE unavailable. Check read access to " + sdk
+            + " or install libGLESv2.dll, libEGL.dll and d3dcompiler_47.dll together in " + local);
+    }
+
+    private static boolean readablePair(Path folder) {
+        return Files.isReadable(folder.resolve("libGLESv2.dll")) && Files.isReadable(folder.resolve("libEGL.dll"));
+    }
+
     public GraphicsHost(Path directory,int width,int height) {
         this.directory=directory.toAbsolutePath();this.width=width;this.height=height;
         NativeLibrary.addSearchPath("libGLESv2",this.directory.toString());

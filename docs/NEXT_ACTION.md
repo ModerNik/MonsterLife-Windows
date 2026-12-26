@@ -1,5 +1,9 @@
 # Next Action
 
+## Desktop graphics startup
+
+For startup failures, check `DesktopFramebufferTest` in the latest build's Surefire reports. Validate the chosen ANGLE files against the Windows runtime manifest and run `scripts/test-graphics-host.ps1` for standalone graphics checks.
+
 ## Combat roster
 
 Open the combat picker on a ranch with multiple grown monsters of one species. Select two ready individuals, finish a battle, and compare their recovery timers with another individual left at home.

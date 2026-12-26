@@ -1,5 +1,9 @@
 # Monster Life Windows Port — Project Status
 
+## Desktop graphics startup
+
+The desktop launcher recovered from an unreadable SDK emulator directory using an independent ANGLE directory. The three DLLs matched the Windows player manifest. All 107 Maven tests and both standalone pixel tests passed. The desktop shortcut started the game, opened the existing save and produced frames and PCM audio.
+
 ## Combat roster
 
 The 1.1.5 combat list previously stopped at the first ranch instance of each species. The Windows host now continues scanning after each match. An isolated comparison on the same save returned 17 distinct instance IDs before the change and 20 after it. Hungerster went from one entry to four. All 106 native-host tests passed.

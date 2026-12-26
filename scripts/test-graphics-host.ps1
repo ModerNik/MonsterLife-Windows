@@ -8,10 +8,16 @@ if (-not(Test-Path -LiteralPath $classpathPath)) { throw 'Build native-host Mave
 $classpath=(Get-Content -LiteralPath $classpathPath -Raw).Trim()
 $classes=Join-Path $root 'build/graphics-host/classes'
 $output=Join-Path $root 'build/graphics-host'
-$angle=Join-Path $root 'runtime/android71/sdk/emulator/lib64/gles_angle'
+$angle=Join-Path $root 'runtime/native-host/angle'
+foreach($dll in 'libGLESv2.dll','libEGL.dll','d3dcompiler_47.dll'){
+    if(![IO.File]::Exists((Join-Path $angle $dll))){
+        $angle=Join-Path $root 'runtime/android71/sdk/emulator/lib64/gles_angle'
+        break
+    }
+}
 New-Item -ItemType Directory -Force $classes | Out-Null
 $sources=@('GraphicsHost.java','GuestGlesModule.java','GraphicsBridgeProbe.java') | ForEach-Object {Join-Path $root "native-host/src/main/java/monsterlife/$_"}
-& (Join-Path $java 'javac.exe') -cp $classpath -d $classes $sources
+& (Join-Path $java 'javac.exe') -cp $classpath -sourcepath (Join-Path $root 'native-host/src/main/java') -d $classes $sources
 if($LASTEXITCODE -ne 0){throw 'Graphics bridge compile failed'}
 & (Join-Path $java 'java.exe') --enable-native-access=ALL-UNNAMED -cp "$classes;$classpath" monsterlife.GraphicsHost $angle $output
 if($LASTEXITCODE -ne 0){throw 'Host EGL/GLES pixel test failed'}

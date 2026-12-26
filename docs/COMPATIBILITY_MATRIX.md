@@ -1,5 +1,9 @@
 # Compatibility Matrix
 
+## Desktop graphics startup
+
+The game and framebuffer test select a complete local ANGLE installation at `runtime/native-host/angle` first. The SDK path remains supported. The standalone graphics probe also compiles its trace dependency.
+
 ## Combat roster
 
 The list builder groups individuals by species and recovery status. A paired native replay returned three ready Hungersters and one recovering Hungerster. The host checks the complete function fingerprint before installing the in-memory change. Check the trace for `combat_roster_installed` or `combat_roster_skipped`.
