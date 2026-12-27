@@ -5,12 +5,9 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
+from game_inputs import PAYLOAD, PACKAGES
+
 ROOT=Path(__file__).resolve().parents[1]
-PACKAGES={
-    'Monster_Life_v1.1.5-Mod.agmod.org.apk':'a2d5bf2d61c944c448fd012e94a2f6c16957ef89a52c14f2d1b2a4c07d0f5c72',
-    'main.111.com.gameloft.android.ANMP.GloftMKHM.obb':'d11c2ed3512496a0ba7e4cb961aa6032d86b162aeb1f465b8073ec3b20d6c1dc',
-    'patch.1159.com.gameloft.android.ANMP.GloftMKHM.obb':'35ce584e9e6e659702bcc91f39bcea7d91a9ed02b918572b6c575710575bdddf',
-}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -22,7 +19,7 @@ def main():
     events=[json.loads(line) for line in (run/'compat-trace.jsonl').read_text(encoding='utf-8').splitlines()]
     hashes={}
     for name,expected in PACKAGES.items():
-        with (ROOT/'original/agmod/payload'/name).open('rb') as stream:
+        with (PAYLOAD/name).open('rb') as stream:
             actual=hashlib.file_digest(stream,'sha256').hexdigest()
         if actual!=expected:raise ValueError('Original input hash differs: '+name)
         hashes[name]=actual

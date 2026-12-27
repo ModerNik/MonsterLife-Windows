@@ -17,7 +17,6 @@ import java.util.*;
 
 /** Staged real-library loader. Loading, constructors, JNI and rendering are separate milestones. */
 public final class NativeHost {
-    static final String LIB_SHA="c7334f205a3bdf019e72e1e5877819c242cc979677af01bd359b8bc5544ee297";
     public static void ensureReturned(Emulator<?> emulator,String stage){
         StartupTrace.check();
         long pc=emulator.getBackend().reg_read(unicorn.ArmConst.UC_ARM_REG_PC).longValue()&0xffffffffL;
@@ -57,7 +56,7 @@ public final class NativeHost {
         if(interactive&&!requested.equals("game"))throw new IllegalArgumentException("Interactive desktop mode requires stage=game");
         LibraryInputs.Selection inputs=LibraryInputs.select(root,System.getProperty("monsterlife.libraryProfile","original"));
         Path library=inputs.loaded();
-        Path apk=root.resolve("original/agmod/payload/Monster_Life_v1.1.5-Mod.agmod.org.apk");
+        Path apk=LibraryInputs.verifyPackages(root);
         String before=sha(library);
         if(!inputs.loadedHash().equals(before))throw new IllegalArgumentException("Pinned selected library hash mismatch");
         RelocationAudit relocationAudit=new RelocationAudit(library);
@@ -82,7 +81,7 @@ public final class NativeHost {
         try(StartupTrace trace=new StartupTrace(run.resolve("compat-trace.jsonl"))){
             try {
                 stage="emulator";
-                Path fs=Boolean.getBoolean("monsterlife.isolatedRun")?run.resolve("fs"):root.resolve("runtime/native-host/fs");Files.createDirectories(fs);
+                Path fs=Boolean.getBoolean("monsterlife.isolatedRun")?run.resolve("fs"):LibraryInputs.runtime(root).resolve("fs");Files.createDirectories(fs);
                 emulator=new StrictAndroidEmulator("com.gameloft.android.ANMP.GloftMKHM",fs.toFile(),List.of(new StrictDynarmicFactory()));
                 if(!emulator.getBackend().getClass().getName().contains("Dynarmic"))throw new IllegalStateException("Unexpected CPU backend/fallback");
                 emulator.setTimeout(30_000_000L);
@@ -165,7 +164,7 @@ public final class NativeHost {
                     DesktopGameWindow liveWindow=desktopWindow;
                     LocalRanchSession localRanch=Boolean.getBoolean("monsterlife.localRanchFriend")
                         ? new LocalRanchSession(emulator,module,root,fs) : null;
-                    Path shareDirectory = (Boolean.getBoolean("monsterlife.isolatedRun") ? run : root.resolve("runtime/native-host")).resolve("shares");
+                    Path shareDirectory = (Boolean.getBoolean("monsterlife.isolatedRun") ? run : LibraryInputs.runtime(root)).resolve("shares");
                     java.util.function.Consumer<String> shareNotice = message -> {
                         StartupTrace.record("local_share_feedback", "message", message, "interactive", liveWindow != null);
                         if (liveWindow != null) liveWindow.showNotice(message);
@@ -186,6 +185,7 @@ public final class NativeHost {
                         Map<String,Object> sample=performance.sample(frame,captureHost.draws,captureHost.calls,
                             jni.audioDiagnostics(),StartupTrace.unimplementedCount());
                         if(sample!=null){
+                            if(liveWindow!=null)sample.put("egl_swaps_total",captureHost.windowSwaps());
                             performanceSamples.add(sample);
                             StartupTrace.record("performance_sample","sample",sample);
                             try{Files.writeString(run.resolve("performance.jsonl"),new GsonBuilder().create().toJson(sample)+"\n",
@@ -194,12 +194,13 @@ public final class NativeHost {
                             if(liveWindow!=null){
                                 double fps=((Number)sample.get("fps")).doubleValue();
                                 String audio=audioStatus(jni.audioDiagnostics());
-                                liveWindow.updateStatus(String.format(Locale.ROOT,"%.1f FPS   |   %d original draws   |   %s   |   %d unimplemented",
-                                    fps,captureHost.draws,audio,StartupTrace.unimplementedCount()));
+                                liveWindow.updateStatus(String.format(Locale.ROOT,"%d × %d   |   %.1f FPS   |   %s   |   %d unimplemented",
+                                    captureHost.width,captureHost.height,fps,audio,StartupTrace.unimplementedCount()));
                             }
                         }
                         if(Boolean.getBoolean("monsterlife.benchmarkPresentation"))captureHost.readbackImage();
-                        if(!interactive&&!Boolean.getBoolean("monsterlife.benchmarkPresentation")&&captureHost.draws>0 && (frame<=20||frame%60==0)){
+                        boolean finalWindowTest=interactive && frame==frameBudget && System.getProperty("monsterlife.windowTestFrames")!=null;
+                        if(captureHost.draws>0 && (finalWindowTest || (!interactive&&!Boolean.getBoolean("monsterlife.benchmarkPresentation") && (frame<=20||frame%60==0)))){
                             try{
                                 result.put("latest_frame_capture",captureHost.capture(run.resolve("game-frame-"+frame+".png"),
                                     GameStartup.DEFAULT_SURFACE_WIDTH,GameStartup.DEFAULT_SURFACE_HEIGHT));
@@ -248,7 +249,10 @@ public final class NativeHost {
                     catch(Throwable failure){result.put("audio_close_failure",failure.toString());StartupTrace.failure("audio_close",failure,emulator);exit=1;}
                 if(hostVm!=null)try{result.put("jni_local_references",JniExtensions.localReferenceDiagnostics(hostVm));JniExtensions.close(hostVm);}
                     catch(Throwable failure){result.put("jni_close_failure",failure.toString());StartupTrace.failure("jni_close",failure,emulator);exit=1;}
-                if(graphics!=null)result.put("gles_draw_calls",graphics.draws);
+                if(graphics!=null){
+                    result.put("gles_draw_calls",graphics.draws);
+                    result.put("egl_swaps_total",graphics.windowSwaps());
+                }
                 result.put("unimplemented_interfaces",StartupTrace.unimplementedSnapshot());
                 try{Files.writeString(run.resolve("unimplemented-interfaces.json"),new GsonBuilder().setPrettyPrinting().create().toJson(StartupTrace.unimplementedSnapshot()));}
                 catch(IOException failure){result.put("unimplemented_report_failure",failure.toString());}
@@ -258,8 +262,8 @@ public final class NativeHost {
                 result.put("original_library_unchanged",inputs.originalHash().equals(sha(inputs.original())));
                 result.put("library_unchanged",Boolean.TRUE.equals(result.get("loaded_library_unchanged"))&&Boolean.TRUE.equals(result.get("original_library_unchanged")));
                 Files.writeString(run.resolve("summary.json"),new GsonBuilder().setPrettyPrinting().create().toJson(result));
-                if(desktopWindow!=null)try{desktopWindow.close();}catch(Throwable close){StartupTrace.failure("desktop_window_close",close,emulator);}
                 if(graphics!=null)try{graphics.close();}catch(Throwable close){StartupTrace.failure("graphics_close",close,emulator);}
+                if(desktopWindow!=null)try{desktopWindow.close();}catch(Throwable close){StartupTrace.failure("desktop_window_close",close,emulator);}
                 if(emulator!=null)try{emulator.close();}catch(Throwable close){StartupTrace.failure("emulator_close",close,null);}
             }
         }

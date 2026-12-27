@@ -37,6 +37,7 @@ def build(jdk, m2, output):
         subprocess.run([sys.executable, str(ROOT / "tools/build_lizardster_mesh.py"), str(mesh)], check=True)
         app = stage / "host.jar"
         with ZipFile(app, "w", ZIP_DEFLATED) as jar:
+            jar.write(HERE / "runtime-lock.json", "runtime-lock.json")
             jar.write(mesh, mesh.name)
             for item in sorted(classes.rglob("*.class")):
                 jar.write(item, item.relative_to(classes).as_posix())

@@ -17,7 +17,7 @@ public class FilePin { public string name, sha256, url; public long size; }
 public class RuntimeLock {
     public FilePin jre, graphics;
     public FilePin[] jars, dlls, packages;
-    public string jreDirectory, javaHash, armSha256;
+    public string jreDirectory, javaHash, armSha256, profile;
 }
 
 internal static class Player {
@@ -113,39 +113,61 @@ internal static class Player {
         foreach (var p in pins.jars) Fetch(p, At("runtime", "lib", p.name));
         return java;
     }
-    static void FindAndCopy(string folder, FilePin[] missing, string payload) {
-        string game = "com.gameloft.android.ANMP.GloftMKHM";
+    static Dictionary<FilePin,string> FindGame(string folder) {
+        const string game = "com.gameloft.android.ANMP.GloftMKHM";
         var search = new[] {folder, Path.Combine(folder,"Android","obb",game), Path.Combine(folder,game),
-            Path.Combine(folder,"original","agmod","payload"), Path.Combine(folder,"obb",game)};
+            Path.Combine(folder,"original",pins.profile,"payload"), Path.Combine(folder,"obb",game)};
+        var found = new Dictionary<FilePin,string>();
         foreach (var dir in search.Where(Directory.Exists)) {
             foreach (var f in new DirectoryInfo(dir).EnumerateFiles()) {
                 if (!(f.Extension.Equals(".apk",StringComparison.OrdinalIgnoreCase) ||
                       f.Extension.Equals(".obb",StringComparison.OrdinalIgnoreCase))) continue;
-                var p = missing.FirstOrDefault(i => i.size == f.Length);
-                if (p == null || File.Exists(Path.Combine(payload,p.name)) || !Matches(f.FullName,p.sha256)) continue;
-                Report("Importing " + p.name);
-                Install(Path.Combine(payload,p.name),p.sha256,temp => File.Copy(f.FullName,temp));
+                var pin = pins.packages.FirstOrDefault(p => p.size == f.Length && Matches(f.FullName,p.sha256));
+                if (pin == null || found.ContainsKey(pin))
+                    throw new InvalidDataException("Unexpected or duplicate game file: " + f.FullName);
+                found.Add(pin,f.FullName);
             }
         }
+        return found;
     }
     static bool PrepareGame(string input) {
-        string payload = At("original","agmod","payload");
-        var missing = pins.packages.Where(p => !Matches(Path.Combine(payload,p.name),p.sha256)).ToArray();
-        foreach (var p in missing)
-            if (File.Exists(Path.Combine(payload,p.name))) throw new IOException("Unexpected cached game file: " + Path.Combine(payload,p.name));
-        if (missing.Length > 0) FindAndCopy(input ?? here, missing, payload);
-        while ((missing=pins.packages.Where(p => !File.Exists(Path.Combine(payload,p.name))).ToArray()).Length>0) {
-            string message = "Select a folder containing your matching Monster Life files. Files still needed:\n\n"
-                + string.Join("\n", missing.Select(p=>p.name));
+        string target = At("original",pins.profile);
+        const string library = "libMonsterLife.installed-original.so";
+        var found = input == null ? null : FindGame(input);
+        if (input != null && found.Count != pins.packages.Length)
+            throw new FileNotFoundException("Incomplete signed game set in " + input);
+        if (Directory.Exists(target)) {
+            foreach (var p in pins.packages)
+                if (!Matches(Path.Combine(target,"payload",p.name),p.sha256))
+                    throw new InvalidDataException("Missing or changed cached game file: " + p.name);
+            if (!Matches(Path.Combine(target,"analysis",library),pins.armSha256))
+                throw new InvalidDataException("Missing or changed cached ARM library.");
+            return true;
+        }
+        if (found == null) found = FindGame(here);
+        while (found.Count != pins.packages.Length) {
+            string message = "Select one folder with the signed Monster Life 1.1.5 APK and both OBBs. Missing:\n\n"
+                + string.Join("\n", pins.packages.Where(p => !found.ContainsKey(p)).Select(p=>p.name));
             if (unattended) throw new FileNotFoundException(message);
             if (MessageBox.Show(message,"Monster Life | Import game files",MessageBoxButtons.OKCancel) != DialogResult.OK) return false;
             using (var chooser=new FolderBrowserDialog { Description="Select a game files folder",ShowNewFolderButton=false }) {
                 if (chooser.ShowDialog()!=DialogResult.OK) return false;
-                FindAndCopy(chooser.SelectedPath,missing,payload);
+                found=FindGame(chooser.SelectedPath);
             }
         }
-        using (var z=ZipFile.OpenRead(Path.Combine(payload,pins.packages.Single(p=>p.name.EndsWith(".apk")).name)))
-            Extract(z,"lib/armeabi-v7a/libMonsterLife.so",At("original","agmod","analysis","libMonsterLife.installed-original.so"),pins.armSha256);
+        string stage = target + ".stage-" + Guid.NewGuid().ToString("N");
+        string payload = Path.Combine(stage,"payload");
+        Directory.CreateDirectory(stage);
+        try {
+            foreach (var p in pins.packages) {
+                Report("Importing " + p.name);
+                Install(Path.Combine(payload,p.name),p.sha256,temp => File.Copy(found[p],temp));
+            }
+            var apk = pins.packages.Single(p=>p.name.EndsWith(".apk"));
+            using (var z=ZipFile.OpenRead(Path.Combine(payload,apk.name)))
+                Extract(z,"lib/armeabi-v7a/libMonsterLife.so",Path.Combine(stage,"analysis",library),pins.armSha256);
+            Directory.Move(stage,target);
+        } finally { if (Directory.Exists(stage)) Directory.Delete(stage,true); }
         return true;
     }
     static string Arg(string value) {

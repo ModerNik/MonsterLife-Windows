@@ -24,7 +24,7 @@ public final class GameFiles implements IOResolver<AndroidFileIO> {
     private static final String APP="/data/data/com.gameloft.android.ANMP.GloftMKHM";
     private String cwd="/";
     public GameFiles(Path root,Path filesystem){
-        payload=root.resolve("original/agmod/payload").toAbsolutePath().normalize();writable=filesystem.resolve("game-data").toAbsolutePath().normalize();
+        payload=LibraryInputs.payload(root).toAbsolutePath().normalize();writable=filesystem.resolve("game-data").toAbsolutePath().normalize();
         appDirectory=filesystem.toAbsolutePath().normalize().resolve(APP.substring(1));
         privateFiles=filesystem.resolve("private-files").toAbsolutePath().normalize();
         try{Files.createDirectories(writable);Files.createDirectories(privateFiles);}catch(IOException failure){throw new IllegalStateException("Writable guest mount unavailable",failure);}

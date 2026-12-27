@@ -11,6 +11,12 @@
   </dependencies>
   <build>
     <directory>${monsterlife.buildDir}</directory>
+    <resources>
+      <resource>
+        <directory>../tools/windows-player</directory>
+        <includes><include>runtime-lock.json</include></includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
       <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><version>3.5.4</version><configuration><argLine>--enable-native-access=ALL-UNNAMED -Dorg.slf4j.simpleLogger.defaultLogLevel=warn</argLine></configuration></plugin>

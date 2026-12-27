@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from summarize_native_startup import PACKAGES
+from game_inputs import PAYLOAD, PACKAGES
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -27,7 +27,7 @@ def main():
     pushes=[{k:row[k] for k in ('elapsed_ms','request','status','error','attempt','retry_delay_ms','next_backoff_ms','credential_created') if k in row} for row in trace if row['event']=='push_offline_failure']
     inputs={}
     for name,expected in PACKAGES.items():
-        with (ROOT/'original/agmod/payload'/name).open('rb') as stream:actual=hashlib.file_digest(stream,'sha256').hexdigest()
+        with (PAYLOAD/name).open('rb') as stream:actual=hashlib.file_digest(stream,'sha256').hexdigest()
         if actual!=expected:raise ValueError('Original package changed: '+name)
         inputs[name]=actual
     suites=[]

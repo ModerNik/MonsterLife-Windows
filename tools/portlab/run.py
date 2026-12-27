@@ -108,7 +108,7 @@ def run_one(name, build, output, count, seed):
     output=private_output(output)
     metadata=json.loads((build/'metadata.json').read_text())
     regs=metadata['registers']
-    library=ROOT/'original/agmod/analysis/libMonsterLife.installed-original.so'
+    library=ROOT/'original/signed-115/analysis/libMonsterLife.installed-original.so'
     start,code=routine(library,TARGETS[name])
     if metadata['symbol']!=TARGETS[name] or metadata['source_sha256']!=SAMPLE or metadata['arm_sha256']!=hashlib.sha256(code).hexdigest():
         raise ValueError('Worker symbol/source identity mismatch')
@@ -185,7 +185,7 @@ def main():
         r=run_one(args.worker,args.build_root/args.worker,args.output,args.count,args.seed)
         print(json.dumps(dict(name=args.worker,status=r['status'],passed=r['passed'],total=r['total'])))
         return 0 if r['status']=='passed' else 1
-    library=ROOT/'original/agmod/analysis/libMonsterLife.installed-original.so'
+    library=ROOT/'original/signed-115/analysis/libMonsterLife.installed-original.so'
     linker=ROOT/'runtime/toolchains/clang+llvm-20.1.8-x86_64-pc-windows-msvc/bin/lld-link.exe'
     report=dict(host=platform.platform(),machine=platform.machine(),sample_sha256=SAMPLE,
                 seed=args.seed,random_cases_per_function=args.count,

@@ -98,7 +98,7 @@ public class StatFsTest {
         try(Session s=new Session("mounts")){
             var p=s.output.getPointer();
             assertEquals(0,s.call("runtime_statfs",OBB,p).intValue());assertEquals(1,p.getInt(64)&1);
-            var host=Files.getFileStore(ElfRuntimeTest.root().resolve("original/agmod/payload"));assertEquals(host.getTotalSpace()/host.getBlockSize(),p.getLong(8));
+            var host=Files.getFileStore(LibraryInputs.payload(ElfRuntimeTest.root()));assertEquals(host.getTotalSpace()/host.getBlockSize(),p.getLong(8));
             assertEquals(0,s.call("runtime_statfs",GameFiles.SAVE_DIRECTORY,p).intValue());assertEquals(0,p.getInt(64)&1);
             assertEquals(0,s.files.changeDirectory(GameFiles.SAVE_DIRECTORY));assertEquals(0,s.call("runtime_statfs",".",p).intValue());
             assertEquals(13,s.files.filesystemStat(OBB+"/../escape").errno());

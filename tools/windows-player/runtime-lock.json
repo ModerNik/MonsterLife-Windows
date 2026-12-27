@@ -117,11 +117,12 @@
       "url": "https://repo.maven.apache.org/maven2/org/slf4j/slf4j-simple/2.0.16/slf4j-simple-2.0.16.jar"
     }
   ],
+  "profile": "signed-115",
   "packages": [
     {
-      "name": "Monster_Life_v1.1.5-Mod.agmod.org.apk",
-      "sha256": "a2d5bf2d61c944c448fd012e94a2f6c16957ef89a52c14f2d1b2a4c07d0f5c72",
-      "size": 13513421
+      "name": "10919-Monster-Life-v1.1.5.apk",
+      "sha256": "d735d7363a21040b027bc2c3418420abe211066c3fbae4b728b88afd48c31c53",
+      "size": 13616101
     },
     {
       "name": "main.111.com.gameloft.android.ANMP.GloftMKHM.obb",

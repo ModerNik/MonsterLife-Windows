@@ -3,7 +3,7 @@ param([ValidateSet('load','jni','game')][string]$Stage='load',[int]$TimeoutSecon
       [ValidateRange(1,300)][int]$RunSeconds=30,[ValidateRange(1,100000)][int]$FrameLimit=1800,
       [ValidateSet('original','renderer-bounds')][string]$LibraryProfile='original',
       [ValidateRange(0,100)][int]$AutoTapCount=0,[ValidateRange(1,10000)][int]$AutoTapIntervalFrames=30,
-      [ValidateRange(0,100000)][int]$AutoTapX=768,[ValidateRange(0,100000)][int]$AutoTapY=614,
+      [ValidateRange(0,100000)][int]$AutoTapX=1920,[ValidateRange(0,100000)][int]$AutoTapY=1152,
       [string]$InputScript='',[switch]$BuildOnly,[switch]$Interactive,[switch]$IsolatedRun,[switch]$FreeSocialGoals,[switch]$LocalRanchFriend,[switch]$LocalShare,[switch]$WelcomeLetter,[switch]$LocalLizardster)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
@@ -24,7 +24,10 @@ $jdk=Join-Path $project 'runtime/toolchains/ghidra/jdk-25.0.5.1+2'
 if(-not(Test-Path -LiteralPath (Join-Path $jdk 'bin/java.exe'))){throw 'Run scripts/ghidra-setup.ps1 for the local JDK'}
 $oldJava=$env:JAVA_HOME
 $oldPath=$env:PATH
+$oldComputerName=$env:COMPUTERNAME
 try {
+    # Some launchers filter the Windows hostname out of the child environment.
+    if (!$env:COMPUTERNAME) { $env:COMPUTERNAME=[Environment]::MachineName }
     $env:JAVA_HOME=$jdk
     $env:PATH=(Join-Path $jdk 'bin')+';'+$oldPath
     $compilerRoot=Join-Path $project 'runtime/toolchains/clang+llvm-20.1.8-x86_64-pc-windows-msvc/bin'
@@ -65,7 +68,7 @@ try {
     New-Item -ItemType Directory -Force -Path $runDir | Out-Null
     if($Stage -eq 'game' -and !$IsolatedRun){
         # One-time recovery for sessions that used the old no-op rename adapter.
-        $appData=Join-Path $project 'runtime/native-host/fs/data/data/com.gameloft.android.ANMP.GloftMKHM'
+        $appData=Join-Path $project 'runtime/native-host/signed-115/fs/data/data/com.gameloft.android.ANMP.GloftMKHM'
         $pending=Join-Path $appData '.legacy-rename-pending'
         if(Test-Path -LiteralPath $pending){
             $priorProcessId=[int](Get-Content -LiteralPath $pending -Raw)
@@ -114,4 +117,4 @@ try {
     if($timedOut){throw "Native host timeout; logs retained at $runDir"}
     if($null -eq $process.ExitCode){throw "Windows did not report an exit code. Session logs: $runDir"}
     if($process.ExitCode -ne 0){throw "Game exited with code $($process.ExitCode). Session logs: $runDir"}
-} finally {$env:JAVA_HOME=$oldJava;$env:PATH=$oldPath}
+} finally {$env:JAVA_HOME=$oldJava;$env:PATH=$oldPath;$env:COMPUTERNAME=$oldComputerName}

@@ -41,7 +41,7 @@ final class LocalStructures {
 
     static LocalStructures open(Path project, Emulator<?> emulator, Module module) {
         if (Boolean.getBoolean("monsterlife.disableLocalStructures")) return null;
-        var payload = project.resolve("original/agmod/payload");
+        var payload = LibraryInputs.payload(project);
         try {
             if (supported(NativeHost.sha(payload.resolve("main.111.com.gameloft.android.ANMP.GloftMKHM.obb")),
                     NativeHost.sha(payload.resolve("patch.1159.com.gameloft.android.ANMP.GloftMKHM.obb"))))

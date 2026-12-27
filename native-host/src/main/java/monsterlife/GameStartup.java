@@ -7,17 +7,21 @@ import java.nio.file.Path;
 
 /** Observed native lifecycle order; invocation does not imply a rendered frame. */
 public final class GameStartup {
-    /** Observed landscape SurfaceView extent on the Android 7.1 reference device. */
-    public static final int DEFAULT_SURFACE_WIDTH=960;
-    public static final int DEFAULT_SURFACE_HEIGHT=540;
+    /** Same landscape aspect as the Android reference, rasterized at desktop resolution. */
+    public static final int DEFAULT_SURFACE_WIDTH=2560;
+    public static final int DEFAULT_SURFACE_HEIGHT=1440;
+    static final long FRAME_NANOS=1_000_000_000L/60;
     private static void call(Emulator<?> emulator,VM vm,String type,String signature,Object...args) {
-        System.out.println("GAME_STAGE begin "+type+"->"+signature);
+        // Per-frame events already go to the structured trace. A redirected
+        // console can block the render thread on each println.
+        boolean logStage=!signature.equals("nativeRender()V");
+        if(logStage)System.out.println("GAME_STAGE begin "+type+"->"+signature);
         StartupTrace.record("game_stage_enter","class",type,"method",signature);
         vm.resolveClass(GameJni.PACKAGE+type).callStaticJniMethod(emulator,signature,args);
         StartupTrace.check();
         NativeHost.ensureReturned(emulator,type+"->"+signature);
         StartupTrace.record("game_stage_return","class",type,"method",signature);
-        System.out.println("GAME_STAGE returned "+type+"->"+signature);
+        if(logStage)System.out.println("GAME_STAGE returned "+type+"->"+signature);
     }
     public static void run(Emulator<?> emulator,VM vm,Module module,Path projectRoot,boolean renderReady) {
         run(emulator,vm,module,projectRoot,renderReady,DEFAULT_SURFACE_WIDTH,DEFAULT_SURFACE_HEIGHT);
@@ -85,8 +89,8 @@ public final class GameStartup {
         StartupTrace.record("input_adapter_ready","surface_width",width,"surface_height",height,
             "scripted_taps",autoTapCount,"tap_interval_frames",autoTapInterval,"scripted_tap_x",autoTapX,"scripted_tap_y",autoTapY,
             "input_script_frames",scriptedInputs.size());
+        long deadline=System.nanoTime();
         for(int frame=1;frame<=frameBudget&&(desktopWindow==null||desktopWindow.isOpen());frame++){
-            long frameStart=System.nanoTime();
             if(frame==Integer.getInteger("monsterlife.shakeAtFrame",-1) && input!=null)input.requestShake();
             if(input!=null)input.deliverShakeSample();
             if(loop!=null){loop.drainDue();loop.invokeGuest("nativeRender",()->call(emulator,vm,"GameRenderer","nativeRender()V"));}
@@ -106,8 +110,20 @@ public final class GameStartup {
                 do{threads.pump(1);}while(needsPcm.getAsBoolean() && System.nanoTime()-pumpStart<6_000_000L);
             });JniExtensions.reapThreadLocals(vm);loop.drainDue();}
             if(timeBudgetMillis>0&&(System.nanoTime()-start)/1_000_000>=timeBudgetMillis)break;
-            if(loop!=null)try{loop.waitForWork(Math.max(0,16-(System.nanoTime()-frameStart)/1_000_000L));}catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new IllegalStateException("Render loop interrupted",interrupted);}
+            // Carry scheduler jitter across frames, but never replay time lost to loading.
+            if(loop!=null){
+                deadline=nextDeadline(deadline,System.nanoTime());
+                long remaining;
+                while((remaining=deadline-System.nanoTime())>0){
+                    java.util.concurrent.locks.LockSupport.parkNanos(remaining);
+                    if(Thread.currentThread().isInterrupted())throw new IllegalStateException("Render loop interrupted");
+                }
+            }
         }
+    }
+    static long nextDeadline(long previous,long now){
+        // Recover up to two missed refreshes. Longer gaps start a fresh schedule.
+        return now-previous>=3*FRAME_NANOS?now:previous+FRAME_NANOS;
     }
     private GameStartup() {}
 }

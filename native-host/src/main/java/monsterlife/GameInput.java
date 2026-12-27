@@ -63,17 +63,19 @@ public final class GameInput {
         });
         return input;
     }
+    static java.awt.Rectangle viewport(int hostWidth,int hostHeight,int width,int height){
+        int w=Math.max(1,(int)Math.min(hostWidth,(long)hostHeight*width/height));
+        int h=Math.max(1,(int)Math.min(hostHeight,(long)hostWidth*height/width));
+        return new java.awt.Rectangle((hostWidth-w)/2,(hostHeight-h)/2,w,h);
+    }
     public int[] map(int hostX,int hostY,int hostWidth,int hostHeight){
         if(hostWidth<=0||hostHeight<=0)throw new IllegalArgumentException("Positive host client size required");
         if(hostX<0||hostY<0||hostX>=hostWidth||hostY>=hostHeight)throw new IllegalArgumentException("Pointer outside client surface");
-        double scale=Math.min((double)hostWidth/surfaceWidth,(double)hostHeight/surfaceHeight);
-        double viewportWidth=surfaceWidth*scale,viewportHeight=surfaceHeight*scale;
-        double offsetX=(hostWidth-viewportWidth)*0.5,offsetY=(hostHeight-viewportHeight)*0.5;
-        double localX=hostX-offsetX,localY=hostY-offsetY;
-        if(localX<0||localY<0||localX>=viewportWidth||localY>=viewportHeight)
+        var view=viewport(hostWidth,hostHeight,surfaceWidth,surfaceHeight);
+        if(!view.contains(hostX,hostY))
             throw new IllegalArgumentException("Pointer is inside the client but outside the fitted game viewport");
-        return new int[]{Math.min(surfaceWidth-1,(int)(localX/scale)),
-            Math.min(surfaceHeight-1,(int)(localY/scale))};
+        return new int[]{(int)((long)(hostX-view.x)*surfaceWidth/view.width),
+            (int)((long)(hostY-view.y)*surfaceHeight/view.height)};
     }
     public void postTap(int hostX,int hostY,int hostWidth,int hostHeight){
         int[] point=map(hostX,hostY,hostWidth,hostHeight);

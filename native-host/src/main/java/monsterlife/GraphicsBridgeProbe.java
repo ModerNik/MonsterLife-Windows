@@ -57,11 +57,15 @@ public final class GraphicsBridgeProbe {
         call("glTexSubImage2D",0x0de1,0,1,1,1,1,0x1908,0x1401,bytes(new byte[]{(byte)255,0,(byte)255,(byte)255}));
         call("glTexParameteri",0x0de1,0x2801,0x2600);call("glTexParameteri",0x0de1,0x2800,0x2600);
         call("glTexParameteri",0x0de1,0x2802,0x812f);call("glTexParameteri",0x0de1,0x2803,0x812f);
-        int vertex=shader(0x8b31,"attribute vec2 p; varying vec2 uv; void main(){uv=(p+1.0)*0.5;gl_Position=vec4(p,0.0,1.0);}");
-        int fragment=shader(0x8b30,"precision mediump float; varying vec2 uv; uniform sampler2D image; void main(){gl_FragColor=texture2D(image,uv);}");
+        int vertex=shader(0x8b31,"attribute vec2 p; varying vec2 uv; uniform mat4 model; void main(){uv=(p+1.0)*0.5;gl_Position=model*vec4(p,0.0,1.0);}");
+        int fragment=shader(0x8b30,"precision mediump float; varying vec2 uv; uniform sampler2D image; uniform vec4 tint; void main(){gl_FragColor=texture2D(image,uv)*tint;}");
         int program=(int)call("glCreateProgram");call("glAttachShader",program,vertex);call("glAttachShader",program,fragment);call("glLinkProgram",program);
         UnidbgPointer status=zero(4);call("glGetProgramiv",program,0x8b82,status);require(status.getInt(0)==1,"Texture program link failed");call("glUseProgram",program);
         call("glUniform1i",(int)call("glGetUniformLocation",program,text("image")),0);
+        UnidbgPointer identity=zero(64),white=zero(16);
+        for(int i=0;i<4;i++){identity.setFloat(20L*i,1f);white.setFloat(4L*i,1f);}
+        call("glUniformMatrix4fv",(int)call("glGetUniformLocation",program,text("model")),1,0,identity);
+        call("glUniform4fv",(int)call("glGetUniformLocation",program,text("tint")),1,white);
         int location=(int)call("glGetAttribLocation",program,text("p"));UnidbgPointer vertices=zero(32),buffer=zero(4);
         float[] xy={-1,-1,1,-1,-1,1,1,1};for(int i=0;i<xy.length;i++)vertices.setInt(i*4L,Float.floatToRawIntBits(xy[i]));
         call("glGenBuffers",1,buffer);call("glBindBuffer",0x8892,buffer.getInt(0));call("glBufferData",0x8892,32,vertices,0x88e4);
