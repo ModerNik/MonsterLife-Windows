@@ -72,7 +72,7 @@ def run(java_bin):
     magic = struct.unpack_from('<H', dll_data, pe+24)[0]
     if dll_data[pe:pe+4] != b'PE\0\0' or machine != 0x8664 or magic != 0x20b:
         raise ValueError('Expected an x64 PE32+ DLL')
-    library = ROOT/'original/agmod/analysis/libMonsterLife.installed-original.so'
+    library = ROOT/'original/signed-115/analysis/libMonsterLife.installed-original.so'
     data = library.read_bytes()
     if hashlib.sha256(data).hexdigest() != EXPECTED_LIBRARY:
         raise ValueError('Original library identity mismatch')

@@ -19,10 +19,10 @@ final class LizardsterMount {
     private static final String CACHE="lizardster-v1";
 
     static Path prepare(Path root, Path inputs, String main, String patch, String expected) throws Exception {
-        Path mount=root.resolve("runtime/native-host").resolve(CACHE);
-        Path content=mount.resolve("original/agmod/payload");
+        Path mount=LibraryInputs.runtime(root).resolve(CACHE);
+        Path content=LibraryInputs.payload(mount);
         Files.createDirectories(content);
-        if (!content.toRealPath().startsWith(root.resolve("runtime/native-host").toRealPath())
+        if (!content.toRealPath().startsWith(LibraryInputs.runtime(root).toRealPath())
             || Files.isSameFile(content,inputs)) throw new IOException("Invalid local cache directory");
         install(inputs.resolve(patch), content.resolve(patch), NativeHost.sha(inputs.resolve(patch)),false);
         install(inputs.resolve(main), content.resolve(main),expected,true);

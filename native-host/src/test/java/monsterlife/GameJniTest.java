@@ -7,6 +7,9 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class GameJniTest {
+    @Test void offlineGuestDoesNotExposeHostHardwareAddress() {
+        assertEquals("",adapter().wifiMac());
+    }
     private GameJni adapter() { return new GameJni(null,null,Path.of(".")); }
     @Test void offlineBannerCanBeRequestedAndDismissedWithoutAnOffer(){
         GameJni jni=adapter();
@@ -57,7 +60,7 @@ class GameJniTest {
     @Test void absentDelayedRewardUsesOriginalEmptyPreferencesBranch(@TempDir Path root){
         GameJni jni=new GameJni(null,null,root);
         assertDoesNotThrow(()->jni.callStaticVoidMethod(null,null,GameJni.PACKAGE+"Game->RewardDelayedItems()V",null));
-        Path prefs=root.resolve("runtime/native-host/fs/preferences/IGP_Prefs.properties");
+        Path prefs=LibraryInputs.runtime(root).resolve("fs/preferences/IGP_Prefs.properties");
         assertFalse(Files.exists(prefs));
     }
     @Test void audioObjectsAndUnobservedMethodsCannotBeFaked() {
@@ -85,11 +88,11 @@ class GameJniTest {
         String first=new GameJni(null,null,root).deviceIdentifier();
         assertTrue(first.matches("[a-f0-9]{32}"));
         assertEquals(first,new GameJni(null,null,root).deviceIdentifier());
-        assertEquals(first,Files.readString(root.resolve("runtime/native-host/fs/game-data/.nomedia")));
+        assertEquals(first,Files.readString(LibraryInputs.runtime(root).resolve("fs/game-data/.nomedia")));
         assertFalse(Files.exists(root.resolve("original")));
     }
     @Test void malformedExistingIdentityIsNotOverwritten(@TempDir Path root) throws Exception {
-        Path file=root.resolve("runtime/native-host/fs/game-data/.nomedia");
+        Path file=LibraryInputs.runtime(root).resolve("fs/game-data/.nomedia");
         Files.createDirectories(file.getParent());Files.writeString(file,"malformed-existing-value");
         assertThrows(IllegalStateException.class,()->new GameJni(null,null,root).deviceIdentifier());
         assertEquals("malformed-existing-value",Files.readString(file));

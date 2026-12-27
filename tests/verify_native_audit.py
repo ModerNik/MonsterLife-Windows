@@ -7,6 +7,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
 REPORTS = ('native-abi.json','native-symbols.jsonl','native-relocations.csv','compat-api.json','compat-api.csv')
 # Baseline independently recorded by the earlier ELF-table inspector. Keep this
 # small metadata baseline in source so the public tool bundle needs no old report.
@@ -31,8 +32,8 @@ def main():
     prior = BASELINE
     library = current['libraries'][0]
     checks = {
-        'one_elf_in_all_top_level_members':current['scan']['elf_count']==1 and current['scan']['files_magic_scanned']==4229,
-        'package_counts_reconcile':current['scan']['entries']==4727 and sum(p['directories'] for p in current['packages'])==498,
+        'one_elf_in_all_top_level_members':current['scan']['elf_count']==1 and current['scan']['files_magic_scanned']==4225,
+        'package_counts_reconcile':current['scan']['entries']==4723 and sum(p['directories'] for p in current['packages'])==498,
         'packages_unchanged':all(p['unchanged_after_audit'] for p in current['packages']),
         'library_matches_previous_independent_parser':library['sha256']==prior['sha256'],
         'symbol_counts_match_previous_parser':library['symbol_counts']==prior['symbol_counts'],

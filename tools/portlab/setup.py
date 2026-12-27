@@ -8,15 +8,12 @@ import platform
 import subprocess
 import sys
 import urllib.request
-import zipfile
 
 ROOT=Path(__file__).resolve().parents[2]
 COMMIT='df358f7dabf63c4b8739c5d610579deb5f6c907a'
 LLVM_SHA='f229769f11d6a6edc8ada599c0cda964b7dee6ab1a08c6cf9dd7f513e85b107f'
 LLVM_URL='https://github.com/llvm/llvm-project/releases/download/llvmorg-20.1.8/clang%2Bllvm-20.1.8-x86_64-pc-windows-msvc.tar.xz'
 LLVM_DIR='clang+llvm-20.1.8-x86_64-pc-windows-msvc'
-APK_SHA='a2d5bf2d61c944c448fd012e94a2f6c16957ef89a52c14f2d1b2a4c07d0f5c72'
-LIB_SHA='c7334f205a3bdf019e72e1e5877819c242cc979677af01bd359b8bc5544ee297'
 
 
 def sha(path):
@@ -25,21 +22,6 @@ def sha(path):
 
 def run(*args, **kwargs):
     return subprocess.run([str(a) for a in args],check=True,**kwargs)
-
-
-def import_sample():
-    apk=ROOT/'original/agmod/payload/Monster_Life_v1.1.5-Mod.agmod.org.apk'
-    if sha(apk)!=APK_SHA: raise ValueError('Unexpected input APK; no extraction performed')
-    with zipfile.ZipFile(apk) as archive:
-        data=archive.read('lib/armeabi-v7a/libMonsterLife.so')
-    if hashlib.sha256(data).hexdigest()!=LIB_SHA: raise ValueError('Unexpected member identity')
-    target=ROOT/'original/agmod/analysis/libMonsterLife.installed-original.so'
-    target.parent.mkdir(parents=True,exist_ok=True)
-    if target.exists():
-        if sha(target)!=LIB_SHA: raise ValueError('Existing library differs; will not overwrite')
-    else:
-        with target.open('xb') as out: out.write(data)
-    print('Verified local APK member; original package unchanged')
 
 
 def setup():
@@ -84,7 +66,10 @@ def setup():
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--import-sample',action='store_true')
+    parser.add_argument('--import-sample',type=Path,metavar='FOLDER',help='Import the signed APK and both OBBs')
     args=parser.parse_args()
-    if args.import_sample: import_sample()
+    if args.import_sample:
+        sys.path.insert(0,str(ROOT/'tools'))
+        from game_inputs import import_game
+        import_game(args.import_sample, ROOT)
     else: setup()
