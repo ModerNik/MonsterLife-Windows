@@ -74,7 +74,8 @@ public final class GuestGlesModule extends VirtualModule<GuestGlesModule.State> 
             event("gles_shader_result","result",result);
         }
         private static final Map<String,String> SCALAR=scalarSignatures();
-        State(GraphicsHost host){this.host=host;}
+        private final int maxAttributes;
+        State(GraphicsHost host){this.host=host;maxAttributes=binding(0x8869);}
         private static Map<String,String> scalarSignatures(){
             Map<String,String> m=new HashMap<>();
             for(String s:("glActiveTexture:i glFrontFace:i glEnableVertexAttribArray:i glBlendEquation:i glClear:i glDisable:i glViewport:iiii glFramebufferTexture2D:iiiii glFramebufferRenderbuffer:iiii glDeleteProgram:i glBindRenderbuffer:ii glBindFramebuffer:ii glDepthMask:i glTexParameterf:iif glDepthFunc:i glBlendColor:ffff glBlendFunc:ii glCompileShader:i glClearDepthf:f glScissor:iiii glEnable:i glStencilMask:i glStencilFunc:iii glDeleteShader:i glStencilOp:iii glBindTexture:ii glUniform1f:if glCullFace:i glUseProgram:i glTexParameteri:iii glVertexAttrib4f:iffff glFlush: glDepthRangef:ff glUniform1i:ii glClearColor:ffff glCopyTexSubImage2D:iiiiiiii glRenderbufferStorage:iiii glPolygonOffset:ff glAttachShader:ii glLineWidth:f glDisableVertexAttribArray:i glClearStencil:i glLinkProgram:i glColorMask:iiii glSampleCoverage:fi").split(" ")){
@@ -87,6 +88,12 @@ public final class GuestGlesModule extends VirtualModule<GuestGlesModule.State> 
         private Memory input(Pointer guest,long length){
             int size=bounded(length);if(guest==null)return null;
             Memory memory=new Memory(Math.max(1,size));if(size>0)memory.write(0,guest.getByteArray(0,size),0,size);return memory;
+        }
+        // Uniform values are consumed synchronously. Pass the bounded guest copy
+        // straight to JNA instead of allocating native Memory for every vector.
+        private byte[] uniform(Pointer guest,long length){
+            int size=bounded(length);
+            return guest==null||size==0?null:guest.getByteArray(0,size);
         }
         private void output(Pointer guest,Memory memory,int length){if(guest!=null&&length>0)guest.write(0,memory.getByteArray(0,length),0,length);}
         private String text(Pointer guest){if(guest==null)throw new IllegalArgumentException("null GLES string");return guest.getString(0,"UTF-8");}
@@ -172,7 +179,18 @@ public final class GuestGlesModule extends VirtualModule<GuestGlesModule.State> 
             if (ordinal <= 3 || (ordinal & (ordinal - 1)) == 0 || FULL_TRACE)
                 event("gles_call","name",name,"count",counts.get(name),"lr",String.valueOf(c.getLRPointer()));
             String signature=SCALAR.get(name);
-            if(signature!=null){Object[] args=new Object[signature.length()];for(int i=0;i<args.length;i++){if(signature.charAt(i)=='f')args[i]=Float.valueOf(Float.intBitsToFloat(n(c,i)));else args[i]=Integer.valueOf(n(c,i));}host.call(name,args);if(name.equals("glCompileShader")||name.equals("glLinkProgram"))shaderResult(name,n(c,0));if(name.equals("glEnableVertexAttribArray")&&n(c,0)>=0&&n(c,0)<binding(0x8869))enabledAttributes.add(n(c,0));if(name.equals("glDisableVertexAttribArray"))enabledAttributes.remove(n(c,0));return 0;}
+            if(signature!=null){
+                Object[] args=new Object[signature.length()];
+                for(int i=0;i<args.length;i++){
+                    if(signature.charAt(i)=='f')args[i]=Float.intBitsToFloat(n(c,i));
+                    else args[i]=n(c,i);
+                }
+                host.call(name,args);
+                if(name.equals("glCompileShader")||name.equals("glLinkProgram"))shaderResult(name,(int)args[0]);
+                if(name.equals("glEnableVertexAttribArray")&&(int)args[0]>=0&&(int)args[0]<maxAttributes)enabledAttributes.add((int)args[0]);
+                if(name.equals("glDisableVertexAttribArray"))enabledAttributes.remove(args[0]);
+                return 0;
+            }
             switch(name){
                 case "glGetError":if(!pendingErrors.isEmpty()){int error=pendingErrors.iterator().next();pendingErrors.remove(error);return Integer.toUnsignedLong(error);}return Integer.toUnsignedLong(host.integer(name));
                 case "glCreateProgram":return Integer.toUnsignedLong(host.integer(name));
@@ -211,9 +229,15 @@ public final class GuestGlesModule extends VirtualModule<GuestGlesModule.State> 
                 }
                 case "glVertexAttribPointer":{
                     int index=n(c,0),size=n(c,1),stride=n(c,4),buffer=binding(0x8894);
-                    if(index<0||index>=binding(0x8869)||size<1||size>4||stride<0)throw new IllegalArgumentException("Invalid client/VBO attribute layout");
-                    Attribute a=new Attribute(index,size,n(c,2),n(c,3),stride,buffer,Integer.toUnsignedLong(n(c,5)),componentBytes(n(c,2)));attributes.put(index,a);
-                    if(buffer!=0){pointer(a,a.pointer,null);clientStorage.remove(index);}return 0;
+                    if(index<0||index>=maxAttributes||size<1||size>4||stride<0)throw new IllegalArgumentException("Invalid client/VBO attribute layout");
+                    int type=n(c,2);
+                    Attribute a=new Attribute(index,size,type,n(c,3),stride,buffer,Integer.toUnsignedLong(n(c,5)),componentBytes(type));attributes.put(index,a);
+                    if(buffer!=0){
+                        // The queried ARRAY_BUFFER is already current.
+                        host.call(name,index,size,type,a.normalized,stride,Pointer.createConstant(a.pointer));
+                        clientStorage.remove(index);
+                    }
+                    return 0;
                 }
                 case "glDrawArrays":drawArrays(n(c,0),n(c,1),n(c,2));return 0;
                 case "glDrawElements":{
@@ -221,9 +245,13 @@ public final class GuestGlesModule extends VirtualModule<GuestGlesModule.State> 
                 }
                 case "glUniform1iv":case "glUniform2iv":case "glUniform3iv":case "glUniform4iv":
                 case "glUniform1fv":case "glUniform2fv":case "glUniform3fv":case "glUniform4fv":{
-                    int components=name.charAt(9)-'0';host.call(name,n(c,0),n(c,1),input(ptr(c,2),(long)n(c,1)*components*4));return 0;
+                    int components=name.charAt(9)-'0',count=n(c,1);
+                    host.call(name,n(c,0),count,uniform(ptr(c,2),(long)count*components*4));return 0;
                 }
-                case "glUniformMatrix4fv":host.call(name,n(c,0),n(c,1),n(c,2),input(ptr(c,3),(long)n(c,1)*64));return 0;
+                case "glUniformMatrix4fv":{
+                    int count=n(c,1);
+                    host.call(name,n(c,0),count,n(c,2),uniform(ptr(c,3),(long)count*64));return 0;
+                }
                 case "glGetShaderiv":case "glGetProgramiv":{
                     Memory out=new Memory(4);host.call(name,n(c,0),n(c,1),out);output(ptr(c,2),out,4);return 0;
                 }

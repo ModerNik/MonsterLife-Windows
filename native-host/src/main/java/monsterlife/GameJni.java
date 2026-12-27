@@ -165,6 +165,11 @@ public final class GameJni extends AbstractJni {
     private int staticInt(String signature,VarArg args) {
         if(signature.equals(PACKAGE+"iab/InAppBilling->getTotalItems()I") && inAppBilling!=null)
             return inAppBilling.itemCount();
+        if(push!=null && signature.equals(PACKAGE+"PushNotification/C2DMAndroidUtils->HasPushNotification()I")) {
+            boolean pending=push.notifications().hasPushNotification();
+            StartupTrace.record("notification_launch_query","pending",pending,"source","actual host launch-notification state");
+            return pending?1:0;
+        }
 
         System.out.println("JNI_CALL "+signature);
         if(signature.equals(PACKAGE+"GameRenderer->IsNetworkOnline()I")) {
@@ -182,11 +187,6 @@ public final class GameJni extends AbstractJni {
         }
         if(push!=null && signature.equals(PACKAGE+"PushNotification/C2DMAndroidUtils->SetOfflineDeviceCredential()I"))return push.setOfflineDeviceCredential();
         if(push!=null && signature.equals(PACKAGE+"PushNotification/C2DMAndroidUtils->getErrorCode(I)I"))return push.getErrorCode(args.getIntArg(0));
-        if(push!=null && signature.equals(PACKAGE+"PushNotification/C2DMAndroidUtils->HasPushNotification()I")) {
-            boolean pending=push.notifications().hasPushNotification();
-            StartupTrace.record("notification_launch_query","pending",pending,"source","actual host launch-notification state");
-            return pending?1:0;
-        }
         if(is(signature,"getManufacture()I")) return 0; // Verified Java fallback for unlisted vendors.
         if(is(signature,"getBuildSDK()I"))return 25; // Configured Android 7.1.1 reference profile (API 25).
         if(is(signature,"GetPhoneLanguage()I")) {
@@ -407,9 +407,10 @@ public final class GameJni extends AbstractJni {
             if(sequence<=4)StartupTrace.record("jni_audio_write_enter","call",sequence,"offset",args.getIntArg(1),
                 "requested_bytes",args.getIntArg(2),"array_bytes",((byte[])array.getValue()).length,
                 "host_thread",Thread.currentThread().getName(),"pcm_logged",false);
-            int accepted=audio(o,signature).write((byte[])array.getValue(),args.getIntArg(1),args.getIntArg(2));
+            HostAudioTrack track=audio(o,signature);
+            int accepted=track.write((byte[])array.getValue(),args.getIntArg(1),args.getIntArg(2));
             if(sequence<=4)StartupTrace.record("jni_audio_write_return","call",sequence,"accepted_bytes",accepted,"pcm_logged",false);
-            return GuestThreadPump.yieldAfterHostWrite(emulator,accepted);
+            return GuestThreadPump.yieldAfterHostWrite(emulator,accepted,track::canWriteNext);
         }
         if(signature.equals("android/media/AudioTrack->getPlayState()I"))return audio(o,signature).getPlayState();
         if(signature.equals("android/os/Bundle->getInt(Ljava/lang/String;)I"))return bundle(o,signature).getInt(key(args));

@@ -51,9 +51,9 @@ public final class StrictSyscalls extends ARM32SyscallHandler {
             StartupTrace.unimplemented("ARM instruction","exception "+intno,failure.getMessage());
             StartupTrace.failure("guest_instruction",failure,emulator);throw failure;
         }
-        int number=backend.reg_read(ArmConst.UC_ARM_REG_R7).intValue();
         // Nonzero SVCs are registered ABI bridges; upstream validates their IDs.
-        if(intno==ARMEmulator.EXCP_SWI && swi==0 && number!=0){
+        int number=intno==ARMEmulator.EXCP_SWI && swi==0?backend.reg_read(ArmConst.UC_ARM_REG_R7).intValue():0;
+        if(number!=0){
             long lr=backend.reg_read(ArmConst.UC_ARM_REG_LR).longValue();
             if(++calls<=20000)StartupTrace.record("syscall","number",number,"lr",StartupTrace.location(emulator,lr),
                 "r0",StartupTrace.hex(backend.reg_read(ArmConst.UC_ARM_REG_R0).longValue()),

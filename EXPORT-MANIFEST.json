@@ -27,9 +27,9 @@
       "sha256": "8a7eecf562c987c725362daeb8964d87647365c89d92fb11a184fbf6eda0d2d6"
     },
     {
-      "bytes": 7521,
+      "bytes": 7858,
       "path": "README.md",
-      "sha256": "522eb66fd41a8e48e63a293f09343dd5b3ea06decf3fed0ea4d5c36396c3ed69"
+      "sha256": "3b42c3c93472754b541df646bbe5743b60f3c17689eaffb35b9c710d6d0d720b"
     },
     {
       "bytes": 352,
@@ -207,9 +207,9 @@
       "sha256": "49985b9cc688ca09b885a0827514c522700693409ac55bc8ad8abf69623b0977"
     },
     {
-      "bytes": 10340,
+      "bytes": 12105,
       "path": "native-host/src/main/java/monsterlife/DesktopGameWindow.java",
-      "sha256": "be2a7d8ec60988b233ebca1dad49bbd7b1e7c31b1cad2ab26e1eca25227e54e6"
+      "sha256": "89d6d496f5eec38de1282989e9afc0ed76b9ccbaa74619a5640d3666604c91bd"
     },
     {
       "bytes": 13804,
@@ -217,29 +217,29 @@
       "sha256": "e657cc077613d8ea29459fdfc487655340df5ca764c9040b9f63e4748f3cc49b"
     },
     {
-      "bytes": 8376,
+      "bytes": 8435,
       "path": "native-host/src/main/java/monsterlife/GameInput.java",
-      "sha256": "ea2a508acb4ef43b924b5ec8c8bbc7703847a44c3fb654f5019ce56cc947a538"
+      "sha256": "d5691d80dad71878f3a3794264446dd90cbc6da13cc03de4b3d7bbb8524cff3d"
     },
     {
-      "bytes": 31968,
+      "bytes": 32028,
       "path": "native-host/src/main/java/monsterlife/GameJni.java",
-      "sha256": "d14f8a6b5b42dc07f03c9070fe64091ccdf1d5187932cf1107cdee718f81c739"
+      "sha256": "ea30f254d1f10dbc25c6d82ef1999ca2c542f090081f5a6ae83bbb43a8f58414"
     },
     {
-      "bytes": 8777,
+      "bytes": 9538,
       "path": "native-host/src/main/java/monsterlife/GameStartup.java",
-      "sha256": "606085356c90f5d92fdb27ba1ee490bed170817d1fb6516b8aaf68cc2a544888"
+      "sha256": "c07141314be65772a099618dbddf237f3ae71547a395f8c622279b5770532000"
     },
     {
-      "bytes": 17405,
+      "bytes": 17792,
       "path": "native-host/src/main/java/monsterlife/GraphicsBridgeProbe.java",
-      "sha256": "5d3f8ba62cba29e864f54768d18f94363b711e120e2102f9a8d54d8d45956708"
+      "sha256": "0a15a6fb8c218e6b1376e873d031984545f2fb05cc648a05333ea64f37ec43ec"
     },
     {
-      "bytes": 12850,
+      "bytes": 14892,
       "path": "native-host/src/main/java/monsterlife/GraphicsHost.java",
-      "sha256": "4e8009b534cc9fdd3cba18915d3d592bbff5fbd29be8e1d5c012d934ec97a897"
+      "sha256": "e951ad55eb30e475d11c32975755273b2385743d39340e4da62f58abeb9782b6"
     },
     {
       "bytes": 2478,
@@ -257,9 +257,9 @@
       "sha256": "840a48f7ffa551871102031cc22021406f4bcfbc98aa341cc23a5d9a5a4153d1"
     },
     {
-      "bytes": 25526,
+      "bytes": 26489,
       "path": "native-host/src/main/java/monsterlife/GuestGlesModule.java",
-      "sha256": "c3e79d5170008904b687d9462de1a39f22ec57bf52131558b30b5d4913d4734d"
+      "sha256": "d67031420e31568072f77d0200a45666693f9d987e3ab5dcecda3d7e3be99e97"
     },
     {
       "bytes": 1511,
@@ -287,9 +287,9 @@
       "sha256": "7597462f4ed45af0fde1941c747e510d27670fa309f2602b121eff53ab909d46"
     },
     {
-      "bytes": 4137,
+      "bytes": 4993,
       "path": "native-host/src/main/java/monsterlife/GuestThreadPump.java",
-      "sha256": "e606060c76682388c67bc5134ffa331393dc2a96230e4baa15c73e2e0a5914ff"
+      "sha256": "dd9797030ca17f5b439074f678decd2a56f86d412bbba6fa0a2e40ecf8e65d76"
     },
     {
       "bytes": 3135,
@@ -297,9 +297,9 @@
       "sha256": "a07cf17c428965fad349769c255d2f3b59702195935ff76b1768ee9ed777e674"
     },
     {
-      "bytes": 8134,
+      "bytes": 8455,
       "path": "native-host/src/main/java/monsterlife/HostAudioTrack.java",
-      "sha256": "1acf8ca91ac22210fcc6d712bbbb21a743765a1864de91851baf322f56533b4e"
+      "sha256": "575e05bd73871c1bbcaccb930789c3209a2d69f2f1d86362a95be7062e53ed49"
     },
     {
       "bytes": 5653,
@@ -397,9 +397,9 @@
       "sha256": "6988b6eb33a90393b4f3cc6bb510b5bc30501cd3a8ec03e34920a2d1b98605e1"
     },
     {
-      "bytes": 21968,
+      "bytes": 22365,
       "path": "native-host/src/main/java/monsterlife/NativeHost.java",
-      "sha256": "11f808b78fd3219e1421d46209aa23b0fa9d82ca08d47375d82a7ac46b6a15ab"
+      "sha256": "69a19a1037ce082e6c8c07dc3e07b5c8642e755db8e0924cd900eb2c6f2ea98d"
     },
     {
       "bytes": 2098,
@@ -457,9 +457,9 @@
       "sha256": "5797b9ba18cd60ec100b68a2fb597cfd99da4c4c686def6efc7e5453e5e3362a"
     },
     {
-      "bytes": 19407,
+      "bytes": 19406,
       "path": "native-host/src/main/java/monsterlife/StrictSyscalls.java",
-      "sha256": "3e546ee7da7cc78cd4b0ad4ec0c8e0ce68c0b9a1aab6d86bfe0695d0064079b5"
+      "sha256": "4665faf8189a0462b613fffc7b37028a593c89711571117d38b096db0df685dc"
     },
     {
       "bytes": 644,
@@ -477,9 +477,9 @@
       "sha256": "f3d05670b93e1f80759155703268045f1ca98d8e929fa8f35422cfcf0c86aa5a"
     },
     {
-      "bytes": 2332,
+      "bytes": 4746,
       "path": "native-host/src/test/java/monsterlife/DesktopFramebufferTest.java",
-      "sha256": "403d25acf0f119dfbf2fdc3fca9ffc12c5857ae546c754b08b3759d8f014646e"
+      "sha256": "4c8d28d4219e7d1fcecbcecb189c2d1e21b3c6099b86603badff353f0e3b09c1"
     },
     {
       "bytes": 7077,
@@ -487,9 +487,9 @@
       "sha256": "930f588778325b2d1c5e6c1beaab85f8d35cc4b3ecd9f2050f283d048a368bfc"
     },
     {
-      "bytes": 4189,
+      "bytes": 5158,
       "path": "native-host/src/test/java/monsterlife/GameInputTest.java",
-      "sha256": "600518900290b3e825d772a6aadf7cfff97b0326862d0f64e9cfd1ba11246b62"
+      "sha256": "9761b5c5e8bab9ceaa5cc5a6dcc0cfd2affbc1912eb0c359514796ac72dfd5da"
     },
     {
       "bytes": 5690,
@@ -527,9 +527,9 @@
       "sha256": "e31029783f11453ee07de87d7fec6036f9e600bba4b10ee256aecb07090fa7b7"
     },
     {
-      "bytes": 6784,
+      "bytes": 7156,
       "path": "native-host/src/test/java/monsterlife/GuestThreadPumpTest.java",
-      "sha256": "97ab6065e03116c9d024f8a2989aa2ac760487263c344625de4f714514592fca"
+      "sha256": "543b5e30f32c22aaf8b71ed4b5dbd79ae9d9fe24ffcd6f275647d3d6ddddfd48"
     },
     {
       "bytes": 2938,
@@ -697,9 +697,9 @@
       "sha256": "18b5d4bc52b59542db7e46e7319b02b0811135724a351e3ab5d8be45b80175de"
     },
     {
-      "bytes": 10075,
+      "bytes": 10077,
       "path": "scripts/run-native-host.ps1",
-      "sha256": "99c38f0c533de0bb6fde53dce6f0de7c857d93a83ca0083ad1e759c0c71d98e3"
+      "sha256": "7b31c986a79d8cf96f642c1285023e17e9a842a67f32d1ad3fa08da2bcf4baf6"
     },
     {
       "bytes": 456,
@@ -792,9 +792,9 @@
       "sha256": "ddba09165518253d50c791c735f3a4d38d716683eb689926fd90e6974d446058"
     },
     {
-      "bytes": 38123,
+      "bytes": 38460,
       "path": "tools/export_portlab_sources.py",
-      "sha256": "1d50cca918d025a5d10710e4ea7ad7b676aeb67b21889d2157ee5ad0489b917e"
+      "sha256": "50076d9adc7a647353d9dd06e20849fd1775bb245d152b9c37f479d4385b08fd"
     },
     {
       "bytes": 2678,

@@ -9,6 +9,7 @@ public final class HostAudioTrack implements AutoCloseable {
     private final SourceDataLine line;
     private final AudioFormat format;
     private final int encoding,channels;
+    private final boolean mute=Boolean.getBoolean("monsterlife.mute");
     private volatile int playState=1;
     private volatile float left=1,right=1;
     private volatile boolean released;
@@ -96,7 +97,7 @@ public final class HostAudioTrack implements AutoCloseable {
         available();Objects.checkFromIndexSize(offset,length,pcm.length);
         if(stopping)throw new IllegalStateException("Concurrent write during AudioTrack stop");
         if(length%format.getFrameSize()!=0)throw new IllegalArgumentException("Partial PCM frame");
-        byte[] converted=scale(pcm,offset,length,encoding,channels,left,right);
+        byte[] converted=scale(pcm,offset,length,encoding,channels,mute?0:left,mute?0:right);
         // Do not hold a monitor during a blocking write: another thread must be
         // able to play/stop/release the actual line to unblock it.
         int written=line.write(converted,0,length);acceptedBytes.addAndGet(written);writeCalls.incrementAndGet();return written;
@@ -108,6 +109,11 @@ public final class HostAudioTrack implements AutoCloseable {
     }
     boolean needsPcm(){
         return playState==3 && !released && queuedFrames()<getSampleRate()/16;
+    }
+    // The guest mixer writes one fixed-size block per wakeup. Park only that
+    // task until there's room for another block on the real device.
+    boolean canWriteNext(){
+        return released || playState!=3 || needsPcm();
     }
     private long queuedFrames(){
         return (line.getBufferSize()-line.available())/format.getFrameSize();

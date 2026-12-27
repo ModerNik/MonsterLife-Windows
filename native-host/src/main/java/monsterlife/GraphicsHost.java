@@ -14,14 +14,16 @@ import java.security.MessageDigest;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Real Windows ANGLE EGL/GLES2 pbuffer. This is not a game frame or a GL stub. */
+/** Windows ANGLE GLES2 context with a pbuffer or fixed-resolution window. */
 public final class GraphicsHost implements AutoCloseable {
     private final NativeLibrary egl, gles;
     private final Map<String,Function> functions=new HashMap<>();
     private Memory readbackBuffer;
-    private Pointer display, surface, context;
+    private Pointer display, surface, context, config;
+    private Function swapBuffers;
     public final int width, height;
     public long calls, draws;
+    private long windowSwaps;
     public final Path directory;
 
     static Path angleDirectory(Path root) {
@@ -52,16 +54,51 @@ public final class GraphicsHost implements AutoCloseable {
         requireEgl(egl.getFunction("eglBindAPI").invokeInt(new Object[]{0x30a0}),"eglBindAPI GLES");
         int[] attributes={0x3024,8,0x3023,8,0x3022,8,0x3021,8,0x3025,24,0x3026,8,
                           0x3033,1,0x3040,4,0x3038};
-        Memory config=new Memory(Native.POINTER_SIZE);int[] count={0};
-        requireEgl(egl.getFunction("eglChooseConfig").invokeInt(new Object[]{display,attributes,config,1,count}),"eglChooseConfig");
+        Memory configs=new Memory(Native.POINTER_SIZE);int[] count={0};
+        requireEgl(egl.getFunction("eglChooseConfig").invokeInt(new Object[]{display,attributes,configs,1,count}),"eglChooseConfig");
         if(count[0]!=1) throw new IllegalStateException("No GLES2 pbuffer configuration");
-        Pointer selected=config.getPointer(0);
-        surface=egl.getFunction("eglCreatePbufferSurface").invokePointer(new Object[]{display,selected,new int[]{0x3057,width,0x3056,height,0x3038}});
+        config=configs.getPointer(0);
+        surface=egl.getFunction("eglCreatePbufferSurface").invokePointer(new Object[]{display,config,new int[]{0x3057,width,0x3056,height,0x3038}});
         requirePointer(surface,"eglCreatePbufferSurface");
-        context=egl.getFunction("eglCreateContext").invokePointer(new Object[]{display,selected,Pointer.NULL,new int[]{0x3098,2,0x3038}});
+        context=egl.getFunction("eglCreateContext").invokePointer(new Object[]{display,config,Pointer.NULL,new int[]{0x3098,2,0x3038}});
         requirePointer(context,"eglCreateContext");
         requireEgl(egl.getFunction("eglMakeCurrent").invokeInt(new Object[]{display,surface,surface,context}),"eglMakeCurrent");
     }
+    /** Keep the guest framebuffer extent stable while the desktop client resizes. */
+    boolean attachWindow(java.awt.Canvas canvas){
+        String extensions=egl.getFunction("eglQueryString").invokePointer(new Object[]{display,0x3055}).getString(0);
+        if(!extensions.contains("EGL_ANGLE_window_fixed_size"))return false;
+        int[] attributes={0x3201,1,0x3057,width,0x3056,height,0x3038}; // EGL_FIXED_SIZE_ANGLE
+        Pointer window=egl.getFunction("eglCreateWindowSurface").invokePointer(
+            new Object[]{display,config,Native.getComponentPointer(canvas),attributes});
+        if(window==null){
+            StartupTrace.record("egl_window_unavailable","egl_error",egl.getFunction("eglGetError").invokeInt(new Object[]{}));
+            return false;
+        }
+        boolean attached=false;
+        try{
+            int[] size={0};
+            for(int key:new int[]{0x3057,0x3056}){
+                requireEgl(egl.getFunction("eglQuerySurface").invokeInt(new Object[]{display,window,key,size}),"eglQuerySurface");
+                if(size[0]!=(key==0x3057?width:height))return false;
+            }
+            requireEgl(egl.getFunction("eglMakeCurrent").invokeInt(new Object[]{display,window,window,context}),"eglMakeCurrent window");
+            attached=true;
+        }finally{
+            if(!attached)egl.getFunction("eglDestroySurface").invokeInt(new Object[]{display,window});
+        }
+        egl.getFunction("eglDestroySurface").invokeInt(new Object[]{display,surface});
+        surface=window;
+        // The game loop owns the 60 Hz clock, independent of monitor refresh.
+        requireEgl(egl.getFunction("eglSwapInterval").invokeInt(new Object[]{display,0}),"eglSwapInterval");
+        swapBuffers=egl.getFunction("eglSwapBuffers");
+        return true;
+    }
+    void swapWindow(){
+        requireEgl(swapBuffers.invokeInt(new Object[]{display,surface}),"eglSwapBuffers");
+        windowSwaps++;
+    }
+    long windowSwaps(){return windowSwaps;}
     private void requirePointer(Pointer value,String operation) { if(value==null||Pointer.nativeValue(value)==0) requireEgl(0,operation); }
     private void requireEgl(int result,String operation) {
         if(result==0) throw new IllegalStateException(operation+" failed EGL=0x"+Integer.toHexString(egl.getFunction("eglGetError").invokeInt(new Object[]{})));

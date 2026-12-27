@@ -11,7 +11,10 @@ public final class DesktopGameWindow implements AutoCloseable {
     private final GraphicsHost graphics;
     private final JFrame frame;
     private final GamePanel game;
+    private final boolean direct;
     private final JLabel status=new JLabel("Starting original game…");
+    private String latestStatus=status.getText();
+    private final Timer restoreStatus=new Timer(8000,e->status.setText(latestStatus));
     private final AtomicReference<GameInput> input=new AtomicReference<>();
     private volatile boolean open=true;
     private boolean pointerDown;
@@ -36,7 +39,15 @@ public final class DesktopGameWindow implements AutoCloseable {
             frame.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
             frame.setLayout(new BorderLayout());
             frame.add(game,BorderLayout.CENTER);status.setBorder(BorderFactory.createEmptyBorder(4,8,4,8));frame.add(status,BorderLayout.SOUTH);
-            frame.setMinimumSize(new Dimension(480,300));frame.setSize(1000,600);frame.setLocationByPlatform(true);
+            frame.setMinimumSize(new Dimension(480,300));frame.setSize(1280,780);
+            if(Boolean.getBoolean("monsterlife.offscreenWindow") && Integer.getInteger("monsterlife.windowTestFrames",0)>0){
+                frame.setAutoRequestFocus(false);
+                frame.setLocation(-16000,-16000);
+            }else{
+                frame.setLocationByPlatform(true);
+                frame.setExtendedState(JFrame.MAXIMIZED_BOTH);
+            }
+            restoreStatus.setRepeats(false);
             frame.getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("released SPACE"),"shake");
             frame.getRootPane().getActionMap().put("shake",new AbstractAction(){
                 @Override public void actionPerformed(ActionEvent event){
@@ -56,6 +67,11 @@ public final class DesktopGameWindow implements AutoCloseable {
                 });
             }
             game.setFocusable(true);game.addMouseListener(mouseListener());game.addMouseMotionListener(mouseMotionListener());
+            game.canvas.setIgnoreRepaint(true);
+            game.canvas.setFocusable(false);
+            game.canvas.addMouseListener(mouseListener());
+            game.canvas.addMouseMotionListener(mouseMotionListener());
+            game.add(game.canvas);
             frame.addWindowListener(new WindowAdapter(){
                 @Override public void windowClosing(WindowEvent event){closeRequested();}
                 @Override public void windowClosed(WindowEvent event){open=false;}
@@ -63,50 +79,65 @@ public final class DesktopGameWindow implements AutoCloseable {
             frame.addWindowFocusListener(new WindowAdapter(){
                 @Override public void windowLostFocus(WindowEvent event){if(pointerDown)releaseAt(lastX,lastY,lastWidth,lastHeight);}
             });
-            frame.setVisible(true);game.requestFocusInWindow();
+            frame.setVisible(true);
+            if(frame.isAutoRequestFocus())game.requestFocusInWindow();
         });
+        try{direct=graphics.attachWindow(game.canvas);}
+        catch(RuntimeException failure){close();throw failure;}
+        if(!direct)onEdtAndWait(()->game.remove(game.canvas));
         StartupTrace.record("desktop_window_opened","surface_width",graphics.width,"surface_height",graphics.height,
-            "input","mouse-down/move/up","resize","aspect-preserving-letterbox");
+            "input","mouse-down/move/up","resize","aspect-preserving-letterbox","presentation",direct?"egl-window":"swing-readback");
     }
     private static void onEdtAndWait(Runnable action){
         if(SwingUtilities.isEventDispatchThread()){action.run();return;}
         try{SwingUtilities.invokeAndWait(action);}catch(Exception failure){throw new IllegalStateException("Cannot create desktop game window",failure);}
     }
     public boolean isOpen(){return open;}
+    GamePanel panel(){return game;}
     public void attachInput(GameInput value){input.set(value);}
     public void presentFrame(){
         if(!open)return;
+        if(direct){graphics.swapWindow();return;}
         BufferedImage image=graphics.readbackImage();
         SwingUtilities.invokeLater(()->{if(open){game.setFrame(image);game.repaint();}});
     }
     public void showNotice(String message) {
         SwingUtilities.invokeLater(() -> {
             if (open) {
-                game.showNotice(message);
+                if(direct){
+                    status.setText(message.replace('\n',' '));
+                    restoreStatus.restart();
+                }else game.showNotice(message);
             }
         });
     }
     public void updateStatus(String text) {
         SwingUtilities.invokeLater(() -> {
             if (open) {
-                status.setText(text + "   |   Space: Shake   |   Esc: Back");
+                latestStatus=text + "   |   Space: Shake   |   Esc: Back";
+                if(!restoreStatus.isRunning())status.setText(latestStatus);
             }
         });
     }
     private MouseAdapter mouseListener(){return new MouseAdapter(){
         @Override public void mousePressed(MouseEvent event){
             if(!SwingUtilities.isLeftMouseButton(event))return;
+            event=SwingUtilities.convertMouseEvent(event.getComponent(),event,game);
             GameInput target=input.get();if(target==null)return;
             try{
                 target.postDown(event.getX(),event.getY(),game.getWidth(),game.getHeight());
                 pointerDown=true;remember(event);
             }catch(IllegalArgumentException outside){StartupTrace.record("desktop_input_rejected","kind","down","reason",outside.getMessage());}
         }
-        @Override public void mouseReleased(MouseEvent event){if(SwingUtilities.isLeftMouseButton(event))releaseAt(event.getX(),event.getY(),game.getWidth(),game.getHeight());}
+        @Override public void mouseReleased(MouseEvent event){
+            event=SwingUtilities.convertMouseEvent(event.getComponent(),event,game);
+            if(SwingUtilities.isLeftMouseButton(event))releaseAt(event.getX(),event.getY(),game.getWidth(),game.getHeight());
+        }
     };}
     private MouseAdapter mouseMotionListener(){return new MouseAdapter(){
         @Override public void mouseDragged(MouseEvent event){
             if(!pointerDown)return;GameInput target=input.get();if(target==null)return;
+            event=SwingUtilities.convertMouseEvent(event.getComponent(),event,game);
             try{target.postMove(event.getX(),event.getY(),game.getWidth(),game.getHeight());remember(event);}
             catch(IllegalArgumentException outside){StartupTrace.record("desktop_input_rejected","kind","move","reason",outside.getMessage());}
         }
@@ -124,14 +155,15 @@ public final class DesktopGameWindow implements AutoCloseable {
     private void closeRequested(){
         if(!open)return;
         if(pointerDown)releaseAt(lastX,lastY,lastWidth,lastHeight);
-        open=false;StartupTrace.record("desktop_window_closed","reason","user");frame.dispose();
+        open=false;StartupTrace.record("desktop_window_closed","reason","user");
     }
     @Override public void close(){
-        if(!open)return;open=false;
-        onEdtAndWait(()->frame.dispose());
+        open=false;
+        onEdtAndWait(()->{restoreStatus.stop();frame.dispose();});
     }
 
     static final class GamePanel extends JPanel {
+        final Canvas canvas=new Canvas();
         private volatile BufferedImage image;
         private String[] noticeLines = {};
         private final Timer dismissNotice = new Timer(8000, e -> {
@@ -139,9 +171,14 @@ public final class DesktopGameWindow implements AutoCloseable {
             repaint();
         });
         GamePanel(int width, int height) {
+            setLayout(null);
             setBackground(Color.BLACK);
             setPreferredSize(new Dimension(width, height));
             dismissNotice.setRepeats(false);
+        }
+        @Override public void doLayout(){
+            Dimension extent=getPreferredSize();
+            canvas.setBounds(GameInput.viewport(getWidth(),getHeight(),extent.width,extent.height));
         }
         void showNotice(String message) {
             noticeLines = message.split("\\R");
@@ -154,10 +191,8 @@ public final class DesktopGameWindow implements AutoCloseable {
             super.paintComponent(graphics2);BufferedImage current=image;if(current==null)return;
             Graphics2D g=(Graphics2D)graphics2.create();
             try{
-                double scale=Math.min((double)getWidth()/current.getWidth(),(double)getHeight()/current.getHeight());
-                int width=Math.max(1,(int)Math.floor(current.getWidth()*scale));
-                int height=Math.max(1,(int)Math.floor(current.getHeight()*scale));
-                int x=(getWidth()-width)/2,y=(getHeight()-height)/2;
+                var view=GameInput.viewport(getWidth(),getHeight(),current.getWidth(),current.getHeight());
+                int width=view.width,height=view.height,x=view.x,y=view.y;
                 g.setRenderingHint(RenderingHints.KEY_INTERPOLATION,RenderingHints.VALUE_INTERPOLATION_BILINEAR);
                 g.drawImage(current,x,y,width,height,null);
                 if (noticeLines.length > 0) paintNotice(g, x, y, width, height);
