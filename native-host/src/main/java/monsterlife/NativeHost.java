@@ -154,7 +154,7 @@ public final class NativeHost {
                     CombatRoster.install(emulator, module);
                     var lizardLab = assetsRoot.equals(root) ? null : new LocalLizardster(emulator,module);
                     var structures = LocalStructures.open(root, emulator, module);
-                    if(interactive)desktopWindow=new DesktopGameWindow(graphics);
+                    if(interactive){desktopWindow=new DesktopGameWindow(graphics);jni.setTextPrompt(desktopWindow::promptText);}
                     GraphicsHost captureHost=graphics;
                     int frameBudget=interactive ? Integer.getInteger("monsterlife.windowTestFrames", Integer.MAX_VALUE-1)
                         : Integer.getInteger("monsterlife.frameBudget",1800);

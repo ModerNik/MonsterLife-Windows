@@ -4,7 +4,11 @@ import java.awt.*;
 import java.awt.event.*;
 import java.awt.image.BufferedImage;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import javax.swing.*;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.PlainDocument;
 
 /** Resizable Swing presentation surface for the real ANGLE framebuffer. */
 public final class DesktopGameWindow implements AutoCloseable {
@@ -109,6 +113,28 @@ public final class DesktopGameWindow implements AutoCloseable {
                     restoreStatus.restart();
                 }else game.showNotice(message);
             }
+        });
+    }
+    /** Ask for a monster name. Cancelled or blank input answers with the initial name, like Android Back. */
+    void promptText(String initial,int limit,Consumer<String> done){
+        SwingUtilities.invokeLater(()->{
+            if(!open)return;
+            JTextField field=new JTextField(new PlainDocument(){
+                @Override public void insertString(int offset,String text,AttributeSet style)throws BadLocationException{
+                    int room=Math.max(0,limit-getLength());
+                    super.insertString(offset,text.length()>room?text.substring(0,room):text,style);
+                }
+            },initial,20);
+            field.selectAll();
+            JOptionPane pane=new JOptionPane(field,JOptionPane.PLAIN_MESSAGE,JOptionPane.OK_CANCEL_OPTION){
+                @Override public void selectInitialValue(){super.selectInitialValue();field.requestFocusInWindow();}
+            };
+            JDialog dialog=pane.createDialog(frame,"Monster name (up to "+limit+" characters)");
+            dialog.setVisible(true);
+            dialog.dispose();
+            String text=field.getText().trim();
+            boolean accepted=Integer.valueOf(JOptionPane.OK_OPTION).equals(pane.getValue())&&!text.isEmpty();
+            if(open)done.accept(accepted?text:initial);
         });
     }
     public void updateStatus(String text) {

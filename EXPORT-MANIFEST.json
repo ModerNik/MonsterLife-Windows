@@ -207,9 +207,9 @@
       "sha256": "49985b9cc688ca09b885a0827514c522700693409ac55bc8ad8abf69623b0977"
     },
     {
-      "bytes": 12105,
+      "bytes": 13573,
       "path": "native-host/src/main/java/monsterlife/DesktopGameWindow.java",
-      "sha256": "89d6d496f5eec38de1282989e9afc0ed76b9ccbaa74619a5640d3666604c91bd"
+      "sha256": "2102f8487a70eb7e38cd6d3051c19b93f8673417391b41bd8227159ae1a9d05b"
     },
     {
       "bytes": 13804,
@@ -222,9 +222,9 @@
       "sha256": "d5691d80dad71878f3a3794264446dd90cbc6da13cc03de4b3d7bbb8524cff3d"
     },
     {
-      "bytes": 32028,
+      "bytes": 33434,
       "path": "native-host/src/main/java/monsterlife/GameJni.java",
-      "sha256": "ea30f254d1f10dbc25c6d82ef1999ca2c542f090081f5a6ae83bbb43a8f58414"
+      "sha256": "b66a24089ac1aab9a281d174fb13fb7801625801746ef3fa445a2115ac752d59"
     },
     {
       "bytes": 9538,
@@ -397,9 +397,9 @@
       "sha256": "6988b6eb33a90393b4f3cc6bb510b5bc30501cd3a8ec03e34920a2d1b98605e1"
     },
     {
-      "bytes": 22365,
+      "bytes": 22412,
       "path": "native-host/src/main/java/monsterlife/NativeHost.java",
-      "sha256": "69a19a1037ce082e6c8c07dc3e07b5c8642e755db8e0924cd900eb2c6f2ea98d"
+      "sha256": "b0387e07e766f15b29b74f68002dc14ddaf2710b45345de4aa471d69ef82969c"
     },
     {
       "bytes": 2098,
@@ -477,9 +477,9 @@
       "sha256": "f3d05670b93e1f80759155703268045f1ca98d8e929fa8f35422cfcf0c86aa5a"
     },
     {
-      "bytes": 4746,
+      "bytes": 5871,
       "path": "native-host/src/test/java/monsterlife/DesktopFramebufferTest.java",
-      "sha256": "4c8d28d4219e7d1fcecbcecb189c2d1e21b3c6099b86603badff353f0e3b09c1"
+      "sha256": "56e479322b8a17f8a9b40ab6a6b4106888ff1495e6609b513ef6911a371c64dc"
     },
     {
       "bytes": 7077,
@@ -492,9 +492,9 @@
       "sha256": "9761b5c5e8bab9ceaa5cc5a6dcc0cfd2affbc1912eb0c359514796ac72dfd5da"
     },
     {
-      "bytes": 5690,
+      "bytes": 6930,
       "path": "native-host/src/test/java/monsterlife/GameJniTest.java",
-      "sha256": "ee2367d39a4ca308672d527bcef7bd25ff9a16370fad64615c4023188fbf0fe5"
+      "sha256": "5961a9a2f028ebc4238e53744b7551fdb572288ba0a90e014a0b5525369a7c67"
     },
     {
       "bytes": 421,

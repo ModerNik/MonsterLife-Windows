@@ -31,6 +31,28 @@ class GameJniTest {
             assertFalse(jni.callStaticBooleanMethod(null,null,query,null));
         }
     }
+    @Test void keyboardAnswersOnceAtGuestSafePoint(){
+        GameJni jni=adapter();
+        String required=GameJni.PACKAGE+"GameRenderer->isKeyboardRequired()I",returned=GameJni.PACKAGE+"GameRenderer->isReturnkeyboard()I";
+        var prompts=new java.util.ArrayList<java.util.function.Consumer<String>>();
+        var names=new java.util.ArrayList<String>();
+        try(GuestEventLoop loop=new GuestEventLoop()){
+            jni.setEventLoop(loop);
+            jni.setTextPrompt((initial,limit,done)->{assertEquals("Old",initial);assertEquals(10,limit);prompts.add(done);});
+            jni.openKeyboard("Old",10,names::add);
+            jni.openKeyboard("Old",10,names::add);
+            assertEquals(1,prompts.size());
+            assertEquals(1,jni.callStaticIntMethod(null,null,required,null));
+            prompts.get(0).accept("New");
+            assertTrue(names.isEmpty());
+            loop.drainDue();
+            assertEquals(java.util.List.of("New"),names);
+            assertEquals(0,jni.callStaticIntMethod(null,null,required,null));
+            assertEquals(1,jni.callStaticIntMethod(null,null,returned,null));
+            jni.openKeyboard("Old",10,names::add);
+            assertEquals(2,prompts.size());
+        }
+    }
     @Test void authorizationCallsAreNotInvented() {
         GameJni jni=adapter();
         assertThrows(UnsupportedOperationException.class,()->jni.callStaticBooleanMethod(null,null,
