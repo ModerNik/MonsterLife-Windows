@@ -17,7 +17,6 @@ import java.util.*;
 
 /** Staged real-library loader. Loading, constructors, JNI and rendering are separate milestones. */
 public final class NativeHost {
-    static final String LIB_SHA="c7334f205a3bdf019e72e1e5877819c242cc979677af01bd359b8bc5544ee297";
     public static void ensureReturned(Emulator<?> emulator,String stage){
         StartupTrace.check();
         long pc=emulator.getBackend().reg_read(unicorn.ArmConst.UC_ARM_REG_PC).longValue()&0xffffffffL;
@@ -57,7 +56,7 @@ public final class NativeHost {
         if(interactive&&!requested.equals("game"))throw new IllegalArgumentException("Interactive desktop mode requires stage=game");
         LibraryInputs.Selection inputs=LibraryInputs.select(root,System.getProperty("monsterlife.libraryProfile","original"));
         Path library=inputs.loaded();
-        Path apk=root.resolve("original/agmod/payload/Monster_Life_v1.1.5-Mod.agmod.org.apk");
+        Path apk=LibraryInputs.verifyPackages(root);
         String before=sha(library);
         if(!inputs.loadedHash().equals(before))throw new IllegalArgumentException("Pinned selected library hash mismatch");
         RelocationAudit relocationAudit=new RelocationAudit(library);
@@ -82,7 +81,7 @@ public final class NativeHost {
         try(StartupTrace trace=new StartupTrace(run.resolve("compat-trace.jsonl"))){
             try {
                 stage="emulator";
-                Path fs=Boolean.getBoolean("monsterlife.isolatedRun")?run.resolve("fs"):root.resolve("runtime/native-host/fs");Files.createDirectories(fs);
+                Path fs=Boolean.getBoolean("monsterlife.isolatedRun")?run.resolve("fs"):LibraryInputs.runtime(root).resolve("fs");Files.createDirectories(fs);
                 emulator=new StrictAndroidEmulator("com.gameloft.android.ANMP.GloftMKHM",fs.toFile(),List.of(new StrictDynarmicFactory()));
                 if(!emulator.getBackend().getClass().getName().contains("Dynarmic"))throw new IllegalStateException("Unexpected CPU backend/fallback");
                 emulator.setTimeout(30_000_000L);
@@ -165,7 +164,7 @@ public final class NativeHost {
                     DesktopGameWindow liveWindow=desktopWindow;
                     LocalRanchSession localRanch=Boolean.getBoolean("monsterlife.localRanchFriend")
                         ? new LocalRanchSession(emulator,module,root,fs) : null;
-                    Path shareDirectory = (Boolean.getBoolean("monsterlife.isolatedRun") ? run : root.resolve("runtime/native-host")).resolve("shares");
+                    Path shareDirectory = (Boolean.getBoolean("monsterlife.isolatedRun") ? run : LibraryInputs.runtime(root)).resolve("shares");
                     java.util.function.Consumer<String> shareNotice = message -> {
                         StartupTrace.record("local_share_feedback", "message", message, "interactive", liveWindow != null);
                         if (liveWindow != null) liveWindow.showNotice(message);

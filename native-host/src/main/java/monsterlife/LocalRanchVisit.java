@@ -40,7 +40,7 @@ final class LocalRanchVisit implements AutoCloseable {
         this.module = module;
         this.friends = friends;
         this.roster = roster;
-        payload = root.resolve("original/agmod/payload");
+        payload = LibraryInputs.payload(root);
         directory = filesystem.resolve("local-ranches");
         install();
     }

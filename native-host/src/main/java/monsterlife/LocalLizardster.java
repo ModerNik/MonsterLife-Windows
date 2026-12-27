@@ -35,13 +35,13 @@ final class LocalLizardster {
     static Path mount(Path root, Path run, String profile) throws Exception {
         if (!Boolean.getBoolean("monsterlife.lizardLab")) {
             if (!Boolean.getBoolean("monsterlife.localLizardster")) return root;
-            Path input=root.resolve("original/agmod/payload");
+            Path input=LibraryInputs.payload(root);
             if (!"renderer-bounds".equals(profile) || !LocalStructures.supported(
                     NativeHost.sha(input.resolve(MAIN)), NativeHost.sha(input.resolve(PATCH))))
                 throw new IOException("The Lizardster profile requires the supported Android files.");
             var result=LizardsterMount.prepare(root,input,MAIN,PATCH,OVERLAY);
             boolean isolated=Boolean.getBoolean("monsterlife.isolatedRun");
-            if (!isolated) LizardsterMount.backupBeforeFirstUse(root.resolve("runtime/native-host/fs"));
+            if (!isolated) LizardsterMount.backupBeforeFirstUse(LibraryInputs.runtime(root).resolve("fs"));
             StartupTrace.record("lizardster_archive","sha256",OVERLAY,"isolated",isolated);
             return result;
         }
@@ -51,8 +51,8 @@ final class LocalLizardster {
             || !run.resolve("fs").toRealPath().getParent().equals(run.toRealPath()))
             throw new IllegalArgumentException("Use a separate Lizardster test session");
         Path pack = root.resolve("build/lizard-lab/pack");
-        Path original = root.resolve("original/agmod/payload");
-        Path content = pack.resolve("original/agmod/payload");
+        Path original = LibraryInputs.payload(root);
+        Path content = LibraryInputs.payload(pack);
         String sourceHash = NativeHost.sha(original.resolve(MAIN));
         if (!allowed(Boolean.getBoolean("monsterlife.isolatedRun"), profile, NativeHost.sha(content.resolve(MAIN)))
             || !LocalStructures.supported(sourceHash, NativeHost.sha(original.resolve(PATCH)))

@@ -37,7 +37,6 @@ public final class GameJni extends AbstractJni {
     private int keyboardRequired, keyboardReturned;
     private Float cpuMaximumKhz;
     private String deviceIdentifier;
-    private String wifiMac;
     private String twitterApiKey="",twitterConsumerKey="",twitterConsumerSecret="";
     private String facebookAppId="";
     // This host entry is a new process: no Android saved-instance Bundle or
@@ -46,7 +45,7 @@ public final class GameJni extends AbstractJni {
     private final boolean restoredFromKilledApp=false;
     private final Path filesystem;
     public GameJni(Emulator<?> emulator, VM vm, Path projectRoot) {
-        this(emulator,vm,projectRoot,projectRoot.resolve("runtime/native-host/fs"));
+        this(emulator,vm,projectRoot,LibraryInputs.runtime(projectRoot).resolve("fs"));
     }
     GameJni(Emulator<?> emulator,VM vm,Path projectRoot,Path filesystem){
         this.filesystem=filesystem;
@@ -72,7 +71,7 @@ public final class GameJni extends AbstractJni {
     private boolean is(String signature,String method) { return signature.equals(PACKAGE+"Game->"+method); }
     private StringObject text(BaseVM vm,String value) { return new StringObject(vm,value); }
     private String checkedObb(String name) {
-        if(!Files.isRegularFile(project.resolve("original/agmod/payload").resolve(name)))
+        if(!Files.isRegularFile(LibraryInputs.payload(project).resolve(name)))
             throw unavailable("Missing local OBB: "+name);
         return name;
     }
@@ -90,30 +89,15 @@ public final class GameJni extends AbstractJni {
             if(!value.matches("[a-fA-F0-9]{32}"))throw unavailable("Invalid local virtual-device UUID; existing file preserved");
             deviceIdentifier=value;
             StartupTrace.record("virtual_device_identifier","source","persisted UUID fallback already present in original Java glue",
-                "credential_imported",false,"file","runtime/native-host/fs/game-data/.nomedia");
+                "credential_imported",false,"file","game-data/.nomedia");
             return value;
         } catch(IOException error) {throw unavailable("Virtual-device UUID persistence failed: "+error.getClass().getSimpleName());}
     }
-    private synchronized String wifiMac() {
-        if(wifiMac!=null)return wifiMac;
-        try {
-            String windows=System.getenv("SystemRoot");
-            if(windows==null)throw new IOException("SystemRoot unavailable");
-            Path shell=Path.of(windows,"System32","WindowsPowerShell","v1.0","powershell.exe");
-            Process process=new ProcessBuilder(shell.toString(),"-NoProfile","-NonInteractive","-Command",
-                "(Get-NetAdapter -Physical | Where-Object { $_.InterfaceType -eq 71 -and $_.Status -eq 'Up' } | Select-Object -First 1).MacAddress")
-                .redirectErrorStream(true).start();
-            if(!process.waitFor(10,TimeUnit.SECONDS)){process.destroyForcibly();throw new IOException("Wi-Fi query timeout");}
-            String value=new String(process.getInputStream().readAllBytes(),StandardCharsets.UTF_8).trim();
-            if(process.exitValue()!=0||!value.matches("(?i)[0-9a-f]{2}(-[0-9a-f]{2}){5}"))
-                throw unavailable("No valid active physical Wi-Fi address; no fabricated MAC fallback");
-            wifiMac=value.replace('-',':').toLowerCase(Locale.ROOT);
-            // Do not publish or log the hardware address itself.
-            StartupTrace.record("host_wifi_address","available",true,"source","active physical IEEE 802.11 Windows adapter",
-                "value_logged",false);
-            return wifiMac;
-        }catch(IOException error){throw unavailable("Wi-Fi information query failed: "+error.getClass().getSimpleName());}
-        catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw unavailable("Wi-Fi information query interrupted");}
+    String wifiMac() {
+        // The isolated Android guest has no Wi-Fi interface. Never expose a host MAC.
+        if (networkPolicy.wifiEnabled()) throw unavailable("Guest Wi-Fi address unavailable");
+        StartupTrace.record("guest_wifi_address","available",false,"source",networkPolicy.mode());
+        return "";
     }
     private DvmObject<?> staticObject(BaseVM vm,String signature,VarArg args) {
         System.out.println("JNI_CALL "+signature);

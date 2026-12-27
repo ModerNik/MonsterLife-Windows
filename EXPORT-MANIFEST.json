@@ -7,9 +7,9 @@
       "sha256": "a79691a93b46e49ce460c26ef22afcc03d6eca1e63bf2edbc20e96159510f6c9"
     },
     {
-      "bytes": 1911,
+      "bytes": 2019,
       "path": ".github/workflows/source-checks.yml",
-      "sha256": "e888578685bdd1279afd75e414e3966a35dbd224266a7da258ca4fb7aef2d724"
+      "sha256": "5bc20278553d17f9003b774fe0b977f689eb3771d5c4e6871f7268cf85260098"
     },
     {
       "bytes": 175,
@@ -17,14 +17,19 @@
       "sha256": "2415a75e3c07b661e40a9f5fb27a89474946280d9ff25dad64813d94c2daba9d"
     },
     {
+      "bytes": 1798,
+      "path": "AGENTS.md",
+      "sha256": "e56d8bf98bdd71d1e6d8212447faae6bc7576020c86baa43f1e2c797619134ed"
+    },
+    {
       "bytes": 1089,
       "path": "LICENSE",
       "sha256": "8a7eecf562c987c725362daeb8964d87647365c89d92fb11a184fbf6eda0d2d6"
     },
     {
-      "bytes": 9432,
+      "bytes": 7521,
       "path": "README.md",
-      "sha256": "d7866b0dbde8d4428a359169ebe3b3babd8d2fe916331998aedab3f993914d5c"
+      "sha256": "522eb66fd41a8e48e63a293f09343dd5b3ea06decf3fed0ea4d5c36396c3ed69"
     },
     {
       "bytes": 352,
@@ -137,6 +142,11 @@
       "sha256": "41639f034023c3708dd4291a8a93219be33a4f6a3b14883de3b4facfa9cf7522"
     },
     {
+      "bytes": 10216,
+      "path": "docs/SIGNED_APK_PLAN.md",
+      "sha256": "e20af3a55678b8663df359fff5d119c801897284fe2e6567c79728da315d744e"
+    },
+    {
       "bytes": 1896,
       "path": "docs/THIRD_PARTY.md",
       "sha256": "97e14a074fa40448110cd16cea376d18298926563a8e51b5b0c8159e51f210f7"
@@ -172,9 +182,9 @@
       "sha256": "b65f4b6513f0b3545fd8dfbbc01285a2c637088fea387402cafa22780d1a6483"
     },
     {
-      "bytes": 1916,
+      "bytes": 2105,
       "path": "native-host/pom.xml",
-      "sha256": "d210f6af26ff07eafd02734dbd7fb8c285305dda71c3af30c5c96af92dcc7b26"
+      "sha256": "e1233941343b60942379fde6f316fdece31ddb8dc884622be2e68a1fa68fb82c"
     },
     {
       "bytes": 5106,
@@ -202,9 +212,9 @@
       "sha256": "be2a7d8ec60988b233ebca1dad49bbd7b1e7c31b1cad2ab26e1eca25227e54e6"
     },
     {
-      "bytes": 13815,
+      "bytes": 13804,
       "path": "native-host/src/main/java/monsterlife/GameFiles.java",
-      "sha256": "ed444273565582c6e074507b3dbad4c8783df2c9507db6177c7d16af37d712f3"
+      "sha256": "e657cc077613d8ea29459fdfc487655340df5ca764c9040b9f63e4748f3cc49b"
     },
     {
       "bytes": 8376,
@@ -212,9 +222,9 @@
       "sha256": "ea2a508acb4ef43b924b5ec8c8bbc7703847a44c3fb654f5019ce56cc947a538"
     },
     {
-      "bytes": 33364,
+      "bytes": 31968,
       "path": "native-host/src/main/java/monsterlife/GameJni.java",
-      "sha256": "fe092a9c4ec66fb54faf282a32e9c1e70f60ad1f9982513c9374f6830167c769"
+      "sha256": "d14f8a6b5b42dc07f03c9070fe64091ccdf1d5187932cf1107cdee718f81c739"
     },
     {
       "bytes": 8777,
@@ -302,14 +312,14 @@
       "sha256": "0e1cce8e39e546edc5027ab80260e55f04a37319be8dccf5e57551853a921d73"
     },
     {
-      "bytes": 2667,
+      "bytes": 4097,
       "path": "native-host/src/main/java/monsterlife/LibraryInputs.java",
-      "sha256": "177a1178aaa3529a2a63e61769efb5faa0d1fa7c72cc38650efda4e6c836334a"
+      "sha256": "181d429352cd5550f77e8927540d34529630ea4c6312dff709d74fb448724790"
     },
     {
-      "bytes": 7900,
+      "bytes": 7873,
       "path": "native-host/src/main/java/monsterlife/LizardsterMount.java",
-      "sha256": "1d189e2052126f48a03331d2d92395a3126dad0816efdbdbf4834cc2cbad1967"
+      "sha256": "1d2e249003d5c0cf5cf24ff1219c05cb1f7c3814920e8b8ef0691775b26fb372"
     },
     {
       "bytes": 5561,
@@ -317,9 +327,9 @@
       "sha256": "357d277e72a9b9ab32979e0640bfbe72ce50982b453e9e2a490782020d0e6ef8"
     },
     {
-      "bytes": 10777,
+      "bytes": 10747,
       "path": "native-host/src/main/java/monsterlife/LocalLizardster.java",
-      "sha256": "4185a0eb524c1c87817c004c3a5dea7ffb55b4963bc452f5bc40272b71b5c02d"
+      "sha256": "a09b9493ae532e84a32d0e630d8cdb4bcba8a3dfee340919cf4ccf6522bcb98b"
     },
     {
       "bytes": 9223,
@@ -352,9 +362,9 @@
       "sha256": "61f05759c462ebf8f054fb83ccf260805c995c47a78d830a4d55cb0e577839c8"
     },
     {
-      "bytes": 12251,
+      "bytes": 12240,
       "path": "native-host/src/main/java/monsterlife/LocalRanchVisit.java",
-      "sha256": "1d151bd250bab064b34efe9ce25abac30fa6a6f143407ada5fea6145466f4fa3"
+      "sha256": "2bd66d7c040a873f08aa05af4584428f5ef61abce2d49616aa225a799baa76fc"
     },
     {
       "bytes": 8292,
@@ -372,9 +382,9 @@
       "sha256": "a002d58ae7596e31805226a27ad1f6d051739a59298616e3ed51ba89f8c45127"
     },
     {
-      "bytes": 6628,
+      "bytes": 6617,
       "path": "native-host/src/main/java/monsterlife/LocalStructures.java",
-      "sha256": "85c947e718435b44475c4eb2178e932f5f876454a12240c8c8c78e5815f8a825"
+      "sha256": "0e2e2ba0b49db51d7657a74135e7d13072c7114f51317fc46bef261afeca9993"
     },
     {
       "bytes": 5657,
@@ -387,9 +397,9 @@
       "sha256": "6988b6eb33a90393b4f3cc6bb510b5bc30501cd3a8ec03e34920a2d1b98605e1"
     },
     {
-      "bytes": 22115,
+      "bytes": 21968,
       "path": "native-host/src/main/java/monsterlife/NativeHost.java",
-      "sha256": "28a8bc007ccec5258be2906906ec28eb7948f1f00a3cd09f526815d226b53c31"
+      "sha256": "11f808b78fd3219e1421d46209aa23b0fa9d82ca08d47375d82a7ac46b6a15ab"
     },
     {
       "bytes": 2098,
@@ -482,9 +492,9 @@
       "sha256": "600518900290b3e825d772a6aadf7cfff97b0326862d0f64e9cfd1ba11246b62"
     },
     {
-      "bytes": 5565,
+      "bytes": 5690,
       "path": "native-host/src/test/java/monsterlife/GameJniTest.java",
-      "sha256": "a60bc9e94a8c8c1af1a8e9225bd07514a198d953447ebe6d5351d7587a29a7ad"
+      "sha256": "ee2367d39a4ca308672d527bcef7bd25ff9a16370fad64615c4023188fbf0fe5"
     },
     {
       "bytes": 421,
@@ -537,9 +547,9 @@
       "sha256": "5c2ac382c29bde665219306924971b92495f9a9528c2614eaa11b77045dabb25"
     },
     {
-      "bytes": 2670,
+      "bytes": 3285,
       "path": "native-host/src/test/java/monsterlife/LibraryInputsTest.java",
-      "sha256": "eeaf2aaf24595246ad9110f5846c7448dbaa125569f62c8851450c6178af516d"
+      "sha256": "c665d6d90722fc814283ab400531949aa8a54aea612d4c3773688abef6415aa8"
     },
     {
       "bytes": 5194,
@@ -632,9 +642,9 @@
       "sha256": "e7d25bd29496544e84c8fe1b7b5efd73d076a0e9832dcdba50c1fd57f4a210b5"
     },
     {
-      "bytes": 9171,
+      "bytes": 9160,
       "path": "native-host/src/test/java/monsterlife/StatFsTest.java",
-      "sha256": "d4c93cc5ed4a628010f60db468e1294c4ba5ac4f2754a35cff82fa0ef80c069a"
+      "sha256": "100020409baaabc23f708a7457bbdfa71176672c1a1b5eaee615f4ed5ee1e908"
     },
     {
       "bytes": 3277,
@@ -677,9 +687,9 @@
       "sha256": "35e65916b2272c97190ad9056b817beb6b29d81409fbdf9679db29ea2d160175"
     },
     {
-      "bytes": 2988,
+      "bytes": 2993,
       "path": "scripts/ghidra-analyze.ps1",
-      "sha256": "5c367c364f454cdf4b23b93200ae5269125c25a4fc555b17f016fab97f210caa"
+      "sha256": "e44e4fb2529e21e86ab7f0f0d886ed19980176bae1cbb362ed98a09076139e65"
     },
     {
       "bytes": 1748,
@@ -687,9 +697,9 @@
       "sha256": "18b5d4bc52b59542db7e46e7319b02b0811135724a351e3ab5d8be45b80175de"
     },
     {
-      "bytes": 9838,
+      "bytes": 10075,
       "path": "scripts/run-native-host.ps1",
-      "sha256": "47aa9feb2947266785db7843f53fae44c65053b38b5db7d8cfa7dc10f744b65b"
+      "sha256": "99c38f0c533de0bb6fde53dce6f0de7c857d93a83ca0083ad1e759c0c71d98e3"
     },
     {
       "bytes": 456,
@@ -712,14 +722,19 @@
       "sha256": "3435321b672e62029a831ba27de0e6cf9a35707ea25184742a70c40568866262"
     },
     {
+      "bytes": 3013,
+      "path": "tests/test_game_inputs.py",
+      "sha256": "9b2056515efc3997bcf67f4a0e2fd984e3b61e17d8a26e556ee38335a20a9f52"
+    },
+    {
       "bytes": 1758,
       "path": "tests/test_portlab_guards.py",
       "sha256": "28af1da7162a464f89dd5bd28d6887003f078d8c7ae34791c13085b30cf1bb4c"
     },
     {
-      "bytes": 4069,
+      "bytes": 4106,
       "path": "tests/verify_native_audit.py",
-      "sha256": "0e557fd5c89f5aa7b3a9edada9442f140b3898fff9a92e8ee8f9877c9743444f"
+      "sha256": "d0a36253bb1519a2fc255e2befe5699db96284316842aaaf8ff6c56b56e55db9"
     },
     {
       "bytes": 12418,
@@ -737,9 +752,9 @@
       "sha256": "dc20ae986110c2b636cd4b6b5271fdc129b02e43cc606c32792d2734ef92c53d"
     },
     {
-      "bytes": 24397,
+      "bytes": 24052,
       "path": "tools/audit_native_compat.py",
-      "sha256": "174f3e8fcdbaf2a8f8bfddce10de1cc0ba39038496e8b318901f3a16ed46eeb5"
+      "sha256": "bd83bff6ad3f2952069e6a45b8c99093c420a494b4d7b89431a85429292315de"
     },
     {
       "bytes": 15045,
@@ -767,9 +782,9 @@
       "sha256": "a8cadf686bc65555fad6b1b0eaa15a28b5a3f00a0280b2a146aaac07b98a4b9b"
     },
     {
-      "bytes": 10809,
+      "bytes": 10814,
       "path": "tools/dynarmic_probe/run_probe.py",
-      "sha256": "1e1fd31614e5bf5061b5fff509910ca2bed61ec4a74614d2a7f1717e9c9a6907"
+      "sha256": "edc7e4f28d0650257911679a40ba0669877822c08113b315a67571f805f09fd0"
     },
     {
       "bytes": 2543,
@@ -777,9 +792,14 @@
       "sha256": "ddba09165518253d50c791c735f3a4d38d716683eb689926fd90e6974d446058"
     },
     {
-      "bytes": 39933,
+      "bytes": 38123,
       "path": "tools/export_portlab_sources.py",
-      "sha256": "214d352e144fd9ff338b7bef8f669effd0715c533056f850c4459d603d55c3e8"
+      "sha256": "1d50cca918d025a5d10710e4ea7ad7b676aeb67b21889d2157ee5ad0489b917e"
+    },
+    {
+      "bytes": 2678,
+      "path": "tools/game_inputs.py",
+      "sha256": "85eac5d13878c76590a5b43e65906ad180fc939fd23b44bf281541c88fc54a65"
     },
     {
       "bytes": 4845,
@@ -792,9 +812,9 @@
       "sha256": "2d9e671bfaed92ce75c65af7dcb1358844ee5da554e8aaa97a07c86f10795c04"
     },
     {
-      "bytes": 2954,
+      "bytes": 2945,
       "path": "tools/inspect_jni_startup.py",
-      "sha256": "5f65bffbf7cffe6551adce0032653f6a982428a7da759b425487dfc9cf5aa8ee"
+      "sha256": "50efae5f8af1313cabaffbdb58bce7baf697a5fc3681313f47cddc744cb6f137"
     },
     {
       "bytes": 2542,
@@ -812,14 +832,14 @@
       "sha256": "ced9bc375d70a1315001b4bf8a51daf3fec8afd96fd9b4f67787b9972906424d"
     },
     {
-      "bytes": 13169,
+      "bytes": 13179,
       "path": "tools/portlab/run.py",
-      "sha256": "ccc6400a017a27cc15137cbd6c45d5cc3c8410cf3b3e0e9a5935434cd5e863da"
+      "sha256": "a8b85c71941e145c9fefcb697bc42cdcf004f7ec974f9c7cf432e7f105752865"
     },
     {
-      "bytes": 4532,
+      "bytes": 3758,
       "path": "tools/portlab/setup.py",
-      "sha256": "9706f56f9b55f631b5654031af913ff0be3b04bd28dfe210fc6003aa3164fb7b"
+      "sha256": "e8f634cab9a8f86042fc69e0c726ae2053b04b077c2d2852eb2ddc8651ed09e9"
     },
     {
       "bytes": 1724,
@@ -832,29 +852,29 @@
       "sha256": "2d750398c8f5a9a74b3b54b520358881f9de7bf0e1c5d8a32cb5ea7dad6cb0f1"
     },
     {
-      "bytes": 6192,
+      "bytes": 6166,
       "path": "tools/summarize_async_startup.py",
-      "sha256": "f0970339fd8bc0415d8af00dcbb87a1e36f0bd54ade71de56b03395440097a9f"
+      "sha256": "3d3a7678226f9418b9af13112249b40b16bb652d8c1d40c358cc25c3eb8730fc"
     },
     {
-      "bytes": 4404,
+      "bytes": 4052,
       "path": "tools/summarize_native_startup.py",
-      "sha256": "b12936ec49a3ac28b070b83126c8bea101b69764390d932bc8c5a8bfd67655f4"
+      "sha256": "d866b02b8ef683d9297b2e4af288912df28bc93aa83d813c3a2a6f01aacb290a"
     },
     {
-      "bytes": 12391,
+      "bytes": 13367,
       "path": "tools/windows-player/Player.cs",
-      "sha256": "468a518e2208ab6815c02a897004a2f7fe116cf56519a8b72f0d8e4ffcf3db44"
+      "sha256": "7163186b30bd027469d0fb34f5873bc9f5da921fe182e726de76bd88af660f8d"
     },
     {
-      "bytes": 3019,
+      "bytes": 3090,
       "path": "tools/windows-player/build.py",
-      "sha256": "f7cee8260be0e8d41f72ea21c77b8c549934dabac2ea5c2d0a4a1a79a58bd233"
+      "sha256": "f5b5d73510c63fed92aa2fce07a602dc51c816179638956666331dc98f26a178"
     },
     {
-      "bytes": 6136,
+      "bytes": 6155,
       "path": "tools/windows-player/runtime-lock.json",
-      "sha256": "a5550e6de0cd5e8ed729dd7e25944b82099eab49847cada241c5c8fa75dbc129"
+      "sha256": "ec2fcd677113f0e56247c56d9474e440831513fc6b53a2d1c25d76e84ec689da"
     }
   ],
   "license_status": "MIT for original project contributions; third-party rights remain with their respective holders",

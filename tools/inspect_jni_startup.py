@@ -2,8 +2,10 @@
 from pathlib import Path
 import hashlib,json,struct,zipfile
 
+from game_inputs import APK, PACKAGES, PAYLOAD
+
 ROOT=Path(__file__).resolve().parents[1]
-EXPECTED='a2d5bf2d61c944c448fd012e94a2f6c16957ef89a52c14f2d1b2a4c07d0f5c72'
+EXPECTED=PACKAGES[APK]
 PREFIX='Lcom/gameloft/android/ANMP/GloftMKHM/'
 CLASSES={PREFIX+name+';' for name in ('Game','GameRenderer','GLUtils/SUtils','GLUtils/Device')}
 
@@ -52,7 +54,8 @@ def inspect(apk):
                 methods=rows,native_count=sum(r['native'] for r in rows))
 
 if __name__=='__main__':
-    report=inspect(ROOT/'original/agmod/payload/Monster_Life_v1.1.5-Mod.agmod.org.apk')
+    report=inspect(PAYLOAD/APK)
     output=ROOT/'research/native/jni-startup-methods.json'
+    output.parent.mkdir(parents=True,exist_ok=True)
     output.write_text(json.dumps(report,indent=2),encoding='utf-8')
     print(json.dumps(dict(methods=len(report['methods']),native=report['native_count'],report=str(output))))

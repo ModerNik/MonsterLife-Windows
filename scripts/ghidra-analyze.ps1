@@ -1,5 +1,5 @@
 param(
-    [string]$Library = (Join-Path $PSScriptRoot '..\original\agmod\analysis\libMonsterLife.installed-original.so'),
+    [string]$Library = (Join-Path $PSScriptRoot '..\original\signed-115\analysis\libMonsterLife.installed-original.so'),
     [string]$ToolRoot = (Join-Path $PSScriptRoot '..\runtime\toolchains\ghidra'),
     [string]$OutputRoot = (Join-Path $PSScriptRoot '..\runtime\toolchains\ghidra\analysis')
 )

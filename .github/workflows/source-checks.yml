@@ -7,6 +7,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Test signed game import with synthetic files
+        run: python -B tests/test_game_inputs.py
       - name: Check the tracked source archive
         shell: pwsh
         run: |

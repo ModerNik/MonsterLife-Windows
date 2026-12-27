@@ -15,12 +15,9 @@ import re
 import struct
 import zipfile
 
+from game_inputs import PAYLOAD, PACKAGES as PINS
+
 ROOT = Path(__file__).resolve().parents[1]
-PINS = {
-    'Monster_Life_v1.1.5-Mod.agmod.org.apk': 'a2d5bf2d61c944c448fd012e94a2f6c16957ef89a52c14f2d1b2a4c07d0f5c72',
-    'main.111.com.gameloft.android.ANMP.GloftMKHM.obb': 'd11c2ed3512496a0ba7e4cb961aa6032d86b162aeb1f465b8073ec3b20d6c1dc',
-    'patch.1159.com.gameloft.android.ANMP.GloftMKHM.obb': '35ce584e9e6e659702bcc91f39bcea7d91a9ed02b918572b6c575710575bdddf',
-}
 ARM_RELOCS = {0:'R_ARM_NONE', 2:'R_ARM_ABS32', 3:'R_ARM_REL32', 20:'R_ARM_COPY',
               21:'R_ARM_GLOB_DAT', 22:'R_ARM_JUMP_SLOT', 23:'R_ARM_RELATIVE',
               17:'R_ARM_TLS_DTPMOD32', 18:'R_ARM_TLS_DTPOFF32', 19:'R_ARM_TLS_TPOFF32'}
@@ -366,7 +363,7 @@ def audit(payload, output):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--payload',type=Path,default=ROOT/'original/agmod/payload')
+    parser.add_argument('--payload',type=Path,default=PAYLOAD)
     parser.add_argument('--output',type=Path,default=ROOT/'research/native')
     args = parser.parse_args()
     audit(args.payload,args.output)
