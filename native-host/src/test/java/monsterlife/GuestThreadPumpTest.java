@@ -40,8 +40,9 @@ public class GuestThreadPumpTest {
             StrictAndroidEmulator e=new StrictAndroidEmulator("thread.fixture",root.resolve("build/thread-pump-fs").toFile(),List.of(new StrictDynarmicFactory()))){
             e.getSyscallHandler().setEnableThreadDispatcher(true);
             ByteArrayOutputStream output=new ByteArrayOutputStream();
+            var ready=new java.util.concurrent.atomic.AtomicBoolean(false);
             var write=e.getSvcMemory().registerSvc(new ArmSvc("host_pump_write"){
-                @Override public long handle(Emulator<?> emulator){output.write(0x41);return GuestThreadPump.yieldAfterHostWrite(emulator,1);}
+                @Override public long handle(Emulator<?> emulator){output.write(0x41);return GuestThreadPump.yieldAfterHostWrite(emulator,1,ready::get);}
             });
             e.getMemory().loadVirtualModule("libthreadhost.so",Map.of("host_pump_write",write));
             Module module=e.loadLibrary(root.resolve("build/native-thread-fixture/libthreadfixture.so").toFile(),true);
@@ -62,6 +63,11 @@ public class GuestThreadPumpTest {
                 e.getThreadDispatcher().addThread(new Worker(e,9002,workerAddress,state2.getPointer(),tls2.getPointer(),completed));
                 assertEquals(0,e.getThreadDispatcher().getTaskList().size(),"Test the upstream pending-only queue edge case");
                 GuestThreadPump pump=new GuestThreadPump(e);
+                pump.pump(10);
+                assertEquals(2,output.size(),"Both workers must park after one accepted write each");
+                pump.pump(2);
+                assertEquals(2,output.size(),"A full device must not be written again");
+                ready.set(true);
                 for(int i=0;i<10&&(state1.getPointer().getInt(4)==0||state2.getPointer().getInt(4)==0);i++){
                     pump.pump(2);assertArrayEquals(mainRegisters,registers(e));assertEquals(mainStack,e.getMemory().getStackPoint());
                 }

@@ -40,13 +40,26 @@ class GameInputTest {
             assertThrows(IllegalArgumentException.class,()->input.map(10,10,0,100));
         }
     }
-    @Test void preservesReferenceSurfaceAspectRatio(){
+    @Test void fitsDesktopResolutionAndRejectsLetterboxPixels(){
         try(GuestEventLoop loop=new GuestEventLoop()){
             GameInput input=new GameInput(loop,GameStartup.DEFAULT_SURFACE_WIDTH,GameStartup.DEFAULT_SURFACE_HEIGHT,(event,x,y,pointer)->{});
-            assertArrayEquals(new int[]{480,270},input.map(480,270,960,540));
-            assertArrayEquals(new int[]{480,270},input.map(400,300,800,600));
+            assertArrayEquals(new int[]{1280,720},input.map(480,270,960,540));
+            assertArrayEquals(new int[]{1280,720},input.map(400,300,800,600));
+            assertArrayEquals(new int[]{2559,1439},input.map(2559,1439,2560,1440));
+            assertArrayEquals(new int[]{0,0},input.map(0,19,1001,601));
+            assertThrows(IllegalArgumentException.class,()->input.map(0,18,1001,601));
+            assertThrows(IllegalArgumentException.class,()->input.map(0,582,1001,601));
+            assertArrayEquals(new int[]{0,0},input.map(320,0,3200,1440));
+            assertThrows(IllegalArgumentException.class,()->input.map(2880,0,3200,1440));
             assertEquals(16.0/9.0,(double)GameStartup.DEFAULT_SURFACE_WIDTH/GameStartup.DEFAULT_SURFACE_HEIGHT,0.0001);
         }
+    }
+    @Test void schedulesSixtyFramesPerSecondWithoutAccumulatingWaitJitter(){
+        long deadline=0;
+        for(int i=0;i<60;i++)deadline=GameStartup.nextDeadline(deadline,deadline+12_000_000L);
+        assertTrue(Math.abs(1_000_000_000L-deadline)<60L);
+        assertEquals(deadline+GameStartup.FRAME_NANOS,GameStartup.nextDeadline(deadline,deadline+38_000_000L));
+        assertEquals(5_000_000_000L,GameStartup.nextDeadline(deadline,5_000_000_000L));
     }
     @Test void holdKeepsPointerDownUntilGuestEventLoopDeadline(){
         AtomicLong now=new AtomicLong();

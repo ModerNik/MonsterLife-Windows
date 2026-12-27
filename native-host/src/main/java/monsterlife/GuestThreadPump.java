@@ -6,6 +6,9 @@ import com.github.unidbg.arm.backend.Backend;
 import com.github.unidbg.thread.Task;
 import com.github.unidbg.thread.ThreadTask;
 import com.github.unidbg.thread.ThreadContextSwitchException;
+import com.github.unidbg.thread.Waiter;
+import com.github.unidbg.signal.SignalTask;
+import java.util.function.BooleanSupplier;
 import java.util.concurrent.TimeUnit;
 
 /** Safe-point service of cooperative guest threads. This is not a preemptive CPU deadline. */
@@ -64,8 +67,21 @@ public final class GuestThreadPump {
     }
     /** Call only after the real synchronous host write returned its actual accepted byte count. */
     public static int yieldAfterHostWrite(Emulator<?> emulator,int accepted){
-        if(emulator.isRunning()&&emulator.getThreadDispatcher().getRunningTask()!=null)
-            throw new ThreadContextSwitchException().setReturnValue(accepted);
-        return accepted;
+        return yieldAfterHostWrite(emulator,accepted,()->true);
+    }
+    static int yieldAfterHostWrite(Emulator<?> emulator,int accepted,BooleanSupplier ready){
+        if(!emulator.isRunning())return accepted;
+        var task=emulator.getThreadDispatcher().getRunningTask();
+        if(task==null)return accepted;
+        // A cooperative slice can dispatch the same mixer repeatedly. A full
+        // device would block the single ARM owner inside the next JavaSound write.
+        if(task instanceof Task worker && !worker.isMainThread() && !ready.getAsBoolean()){
+            task.setWaiter(emulator,new Waiter(){
+                public boolean canDispatch(){return ready.getAsBoolean();}
+                public void onContinueRun(Emulator<?> ignored){}
+                public void onSignal(SignalTask signal){}
+            });
+        }
+        throw new ThreadContextSwitchException().setReturnValue(accepted);
     }
 }

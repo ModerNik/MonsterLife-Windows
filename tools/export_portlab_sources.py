@@ -166,6 +166,8 @@ We missed raising monsters on our little islands, so we made this free Windows p
 
 ## What works
 
+The player opens maximized and renders at **2560×1440** with a **60 FPS** target. Resizing fits the 16:9 picture to your window and keeps mouse input aligned. The status bar shows the render resolution and frame rate. Original textures retain their original detail. Loading and scene changes can briefly interrupt rendering and audio.
+
 The desktop test build reaches the island, monster care, local saves and the original quest interface. The offline social mode has six named neighbors and thirty random keepers. Playtests visited all 36 ranches and found 21 monster species. The original game counted visits, likes, and care for a substituted water monster. Full campaign coverage and deployment on a clean Windows installation are still being tested.
 
 Use the mouse to tap and drag, **Space** to shake, and **Esc** to go back. In Social, Fern has all seven monsters mentioned by name in the social quests. Choose **Visit Random**, then **Next** to visit additional keepers. Each keeper accepts one like. Wait until the matching quest is active if you want the vote to count.
@@ -241,7 +243,7 @@ The installation above targets one tested package set. The APK and OBBs are supp
 
 ## Development
 
-The Java host, adapters and tests live in [native-host](native-host). The full local suite passed 119 tests with the Windows runtime and private inputs. GitHub CI checks the source manifest and runs a selection of game-independent Java tests. For source verification on a fresh extracted GitHub source archive, run `python tools/export_portlab_sources.py --verify-candidate .`.
+The Java host, adapters and tests live in [native-host](native-host). The full local suite passed 121 tests with the Windows runtime and private inputs. GitHub CI checks the source manifest and runs a selection of game-independent Java tests. For source verification on a fresh extracted GitHub source archive, run `python tools/export_portlab_sources.py --verify-candidate .`.
 
 - [Project status and reproducible gameplay checks](docs/PROJECT_STATUS.md)
 - [Compatibility matrix](docs/COMPATIBILITY_MATRIX.md) and [known issues](docs/KNOWN_ISSUES.md)

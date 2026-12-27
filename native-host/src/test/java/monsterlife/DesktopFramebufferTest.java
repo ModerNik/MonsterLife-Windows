@@ -1,6 +1,9 @@
 package monsterlife;
 
 import com.sun.jna.Pointer;
+import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import javax.swing.SwingUtilities;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,6 +12,47 @@ import org.junit.jupiter.api.io.TempDir;
 import static org.junit.jupiter.api.Assertions.*;
 
 class DesktopFramebufferTest {
+    @Test void swapsFixedSizeWindowAndMapsResizedCanvasInput() throws Exception {
+        String oldFrames=System.getProperty("monsterlife.windowTestFrames");
+        String oldOffscreen=System.getProperty("monsterlife.offscreenWindow");
+        System.setProperty("monsterlife.windowTestFrames","2");
+        System.setProperty("monsterlife.offscreenWindow","true");
+        var points=new ArrayList<java.awt.Point>();
+        DesktopGameWindow window=null;
+        try(var loop=new GuestEventLoop();
+            var gl=new GraphicsHost(GraphicsHost.angleDirectory(ElfRuntimeTest.root()),2560,1440)){
+            window=new DesktopGameWindow(gl);
+            var panel=window.panel();
+            window.attachInput(new GameInput(loop,2560,1440,(event,x,y,pointer)->points.add(new java.awt.Point(x,y))));
+            for(int w:new int[]{800,1450}){
+                SwingUtilities.invokeAndWait(()->{
+                    var frame=SwingUtilities.getWindowAncestor(panel);
+                    frame.setSize(w,660);
+                    frame.validate();
+                    var canvas=panel.canvas;
+                    assertEquals(GameInput.viewport(panel.getWidth(),panel.getHeight(),2560,1440),canvas.getBounds());
+                    canvas.dispatchEvent(new MouseEvent(canvas,MouseEvent.MOUSE_PRESSED,0,0,
+                        canvas.getWidth()/2,canvas.getHeight()/2,1,false,MouseEvent.BUTTON1));
+                });
+                loop.drainDue();
+                gl.call("glClearColor",0f,1f,0f,0f);
+                gl.call("glClear",0x4000);
+                assertEquals(0xff00ff00,gl.readbackImage().getRGB(2559,1439));
+                window.presentFrame();
+            }
+            assertEquals(2,gl.windowSwaps());
+            assertEquals(2,points.size());
+            for(var point:points){
+                assertTrue(Math.abs(1280-point.x)<=2);
+                assertTrue(Math.abs(720-point.y)<=2);
+            }
+        }finally{
+            if(window!=null)window.close();
+            if(oldFrames==null)System.clearProperty("monsterlife.windowTestFrames");else System.setProperty("monsterlife.windowTestFrames",oldFrames);
+            if(oldOffscreen==null)System.clearProperty("monsterlife.offscreenWindow");else System.setProperty("monsterlife.offscreenWindow",oldOffscreen);
+        }
+    }
+
     @Test void usesOneCompleteGraphicsDirectory(@TempDir Path root) throws IOException {
         Path local = Files.createDirectories(root.resolve("runtime/native-host/angle"));
         Path sdk = Files.createDirectories(root.resolve("runtime/android71/sdk/emulator/lib64/gles_angle"));

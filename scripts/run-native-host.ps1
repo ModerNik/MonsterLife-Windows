@@ -3,7 +3,7 @@ param([ValidateSet('load','jni','game')][string]$Stage='load',[int]$TimeoutSecon
       [ValidateRange(1,300)][int]$RunSeconds=30,[ValidateRange(1,100000)][int]$FrameLimit=1800,
       [ValidateSet('original','renderer-bounds')][string]$LibraryProfile='original',
       [ValidateRange(0,100)][int]$AutoTapCount=0,[ValidateRange(1,10000)][int]$AutoTapIntervalFrames=30,
-      [ValidateRange(0,100000)][int]$AutoTapX=768,[ValidateRange(0,100000)][int]$AutoTapY=614,
+      [ValidateRange(0,100000)][int]$AutoTapX=1920,[ValidateRange(0,100000)][int]$AutoTapY=1152,
       [string]$InputScript='',[switch]$BuildOnly,[switch]$Interactive,[switch]$IsolatedRun,[switch]$FreeSocialGoals,[switch]$LocalRanchFriend,[switch]$LocalShare,[switch]$WelcomeLetter,[switch]$LocalLizardster)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot
