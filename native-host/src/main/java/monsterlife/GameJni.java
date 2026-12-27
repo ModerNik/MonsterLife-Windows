@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
+import java.util.function.Consumer;
 import java.io.InputStream;
 
 /** Narrow host implementation of verified Java glue. Unknown requests fail closed.
@@ -35,6 +36,9 @@ public final class GameJni extends AbstractJni {
     private int loadingState;
     private String xplayerLanguage="";
     private int keyboardRequired, keyboardReturned;
+    /** Host text editor. Answers with the entered text, or the initial text when cancelled. */
+    @FunctionalInterface interface TextPrompt {void open(String initial,int limit,Consumer<String> done);}
+    private TextPrompt textPrompt;
     private Float cpuMaximumKhz;
     private String deviceIdentifier;
     private String twitterApiKey="",twitterConsumerKey="",twitterConsumerSecret="";
@@ -54,6 +58,7 @@ public final class GameJni extends AbstractJni {
         this.threadPriorities=new GuestThreadPriorities(emulator);
     }
     public void setGraphics(GraphicsHost host) { this.graphics=host; }
+    void setTextPrompt(TextPrompt prompt){this.textPrompt=prompt;}
     public GuestThreadPriorities threadPriorities(){return threadPriorities;}
     public void setPushService(PushNotificationService service){this.push=service;}
     public void setEventLoop(GuestEventLoop loop){this.eventLoop=loop;this.inAppBilling=new OfflineInAppBilling(loop,networkPolicy);}
@@ -257,7 +262,16 @@ public final class GameJni extends AbstractJni {
         StartupTrace.record("offline_banner_requested","language",language,"creative_available",false);
     }
     boolean bannerRequested(){return bannerRequested;}
-    private void staticVoid(String signature,VarArg args) {
+    /** Original Keyboard flags around one edit. The answer reaches the guest at its next safe point. */
+    void openKeyboard(String initial,int limit,Consumer<String> finish){
+        if(keyboardRequired!=0)return;
+        keyboardRequired=1;keyboardReturned=0;
+        textPrompt.open(initial,limit,text->eventLoop.post("keyboard.finish",()->{
+            finish.accept(text);
+            keyboardRequired=0;keyboardReturned=1;
+        }));
+    }
+    private void staticVoid(BaseVM vm,String signature,VarArg args) {
         if(!networkPolicy.transportAvailable()){
             if(is(signature,"launchGLive_new(I)V")){
                 if(!socialLaunchPending){
@@ -279,6 +293,14 @@ public final class GameJni extends AbstractJni {
             if(is(signature,"showFreeCash()V")){StartupTrace.record("offline_offer_unavailable");return;}
         }
         System.out.println("JNI_CALL "+signature);
+        // The game only ever opens this editor (state 1), to rename a monster. Closing it stays unsupported.
+        if(textPrompt!=null&&signature.equals(PACKAGE+"GameRenderer->setKeyboard(ILjava/lang/String;IIIII)V")&&args.getIntArg(0)!=0){
+            DvmObject<?> name=args.getObjectArg(1);
+            openKeyboard(name==null?"":(String)name.getValue(),args.getIntArg(2),text->
+                new GuestCallbacks(eventLoop,emulator,vm).callStatic(PACKAGE+"GameRenderer",
+                    "onKeyboardFinish(Ljava/lang/String;I)V",new StringObject(vm,text),0));
+            return;
+        }
         if(is(signature,"RewardDelayedItems()V")){
             Path preferences=filesystem.resolve("preferences/IGP_Prefs.properties");
             Properties stored=new Properties();
@@ -335,8 +357,8 @@ public final class GameJni extends AbstractJni {
         if(is(signature,"SetIsLoading(I)V")) { loadingState=args.getIntArg(0); return; }
         throw unknown(signature);
     }
-    @Override public void callStaticVoidMethod(BaseVM vm,DvmClass c,String signature,VarArg args) { staticVoid(signature,args); }
-    @Override public void callStaticVoidMethodV(BaseVM vm,DvmClass c,String signature,VaList args) { staticVoid(signature,args); }
+    @Override public void callStaticVoidMethod(BaseVM vm,DvmClass c,String signature,VarArg args) { staticVoid(vm,signature,args); }
+    @Override public void callStaticVoidMethodV(BaseVM vm,DvmClass c,String signature,VaList args) { staticVoid(vm,signature,args); }
     private boolean staticBoolean(String signature) {
         // Both methods are literal false in the examined Java glue. These do
         // Their constant results are independent of a requested social launch.

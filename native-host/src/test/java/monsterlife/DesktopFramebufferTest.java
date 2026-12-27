@@ -3,6 +3,11 @@ package monsterlife;
 import com.sun.jna.Pointer;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import javax.swing.JDialog;
+import javax.swing.JOptionPane;
+import javax.swing.JTextField;
 import javax.swing.SwingUtilities;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -40,6 +45,9 @@ class DesktopFramebufferTest {
                 assertEquals(0xff00ff00,gl.readbackImage().getRGB(2559,1439));
                 window.presentFrame();
             }
+            assertEquals("ABCDEFGHIJ",answerPrompt(window,"ABCDEFGHIJKL",JOptionPane.OK_OPTION));
+            assertEquals("Old",answerPrompt(window,"  ",JOptionPane.OK_OPTION));
+            assertEquals("Old",answerPrompt(window,"New",JOptionPane.CANCEL_OPTION));
             assertEquals(2,gl.windowSwaps());
             assertEquals(2,points.size());
             for(var point:points){
@@ -51,6 +59,20 @@ class DesktopFramebufferTest {
             if(oldFrames==null)System.clearProperty("monsterlife.windowTestFrames");else System.setProperty("monsterlife.windowTestFrames",oldFrames);
             if(oldOffscreen==null)System.clearProperty("monsterlife.offscreenWindow");else System.setProperty("monsterlife.offscreenWindow",oldOffscreen);
         }
+    }
+
+    private static String answerPrompt(DesktopGameWindow window,String typed,int choice)throws Exception{
+        var answer=new CompletableFuture<String>();
+        window.promptText("Old",10,answer::complete);
+        // Runs inside the modal dialog's own event pump.
+        SwingUtilities.invokeLater(()->{
+            for(var open:java.awt.Window.getWindows())if(open instanceof JDialog dialog&&dialog.isVisible()){
+                var pane=(JOptionPane)dialog.getContentPane().getComponent(0);
+                ((JTextField)pane.getMessage()).setText(typed);
+                pane.setValue(choice);
+            }
+        });
+        return answer.get(10,TimeUnit.SECONDS);
     }
 
     @Test void usesOneCompleteGraphicsDirectory(@TempDir Path root) throws IOException {
